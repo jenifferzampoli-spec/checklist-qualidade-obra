@@ -245,6 +245,8 @@ dialog::backdrop{background:rgba(10,20,40,.45)}
 .co[aria-pressed=true]{border-color:var(--acc);background:var(--accbg);font-weight:600}
 .phr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .phr .btn{background:var(--soft);border:1px dashed var(--line);gap:8px}
+.phh{font-size:12.5px;color:var(--mute)}
+dialog.drop{outline:3px dashed var(--acc);outline-offset:-6px}
 .phs{display:flex;flex-wrap:wrap;gap:10px}.phs:empty{display:none}.phs figure{position:relative;margin:0}.phs img{height:80px;max-width:120px;object-fit:cover;border-radius:10px;display:block}.phs .phx{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;border:0;background:#9a3a2f;color:#fff;font-size:16px;line-height:24px;padding:0;cursor:pointer}
 details{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}
 summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-height:40px;display:flex;align-items:center}
@@ -422,7 +424,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-heigh
   <label class="fl" for="f-loc">Local</label><input type="text" id="f-loc" list="locs" placeholder="Pavimento, ambiente ou frente">
   <label class="fl" for="f-rec">Orientação técnica (opcional)</label><textarea id="f-rec"></textarea>
   <span class="fl">Fotos (opcional)</span>
-  <div class="phr"><label class="btn" for="f-ph" style="display:inline-flex;align-items:center;cursor:pointer"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></svg>Adicionar fotos<input type="file" id="f-ph" accept="image/*" multiple hidden></label><div class="phs" id="f-phs"></div></div>
+  <div class="phr"><label class="btn" for="f-ph" style="display:inline-flex;align-items:center;cursor:pointer"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></svg>Adicionar fotos<input type="file" id="f-ph" accept="image/*" multiple hidden></label><span class="phh" id="f-phw" hidden>Carregando foto…</span><span class="phh dk">ou arraste / cole (Ctrl+V) aqui</span><div class="phs" id="f-phs"></div></div>
   <details id="f-more"><summary>Mais informações</summary>
    <label class="fl" for="f-resp">Responsável / equipe</label><input type="text" id="f-resp" list="resps">
    <label class="ck"><input type="checkbox" id="f-fw">Requer acompanhamento</label>
@@ -861,7 +863,7 @@ const phs=r=>Array.isArray(r?.photos)?r.photos.filter(Boolean):(r?.photo?[r.phot
 const setPhs=(r,a)=>{r.photos=a;r.photo=a[0]||null};
 /* fotos antigas (Vercel Blob) são exibidas pelo próprio domínio, que tem acesso ao armazenamento */
 const psrc=u=>/^https:\/\/[^/]+\.blob\.vercel-storage\.com\//.test(u)&&CAN?'/api/img?u='+encodeURIComponent(u):u;
-const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,2400)};
+const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,Math.max(2400,m.length*55))};
 const chev='<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 3 5 5-5 5"/></svg>';
 /* computador: tela larga ativa o layout com menu lateral e coluna de detalhes */
 const DK=matchMedia('(min-width:1024px)');
@@ -1022,14 +1024,44 @@ function form(item,rid){
 }
 function showPh(){$('f-phs').innerHTML=ph.map((u,i)=>`<figure><img src="${esc(psrc(u))}" alt="Foto ${i+1}"><button type="button" class="phx" data-phx="${i}" aria-label="Remover foto ${i+1}">×</button></figure>`).join('')}
 $('cls').addEventListener('click',e=>{const b=e.target.closest('.co');if(!b)return;cc=b.dataset.cls;[...$('cls').children].forEach(x=>x.setAttribute('aria-pressed',x===b))});
-const rdImg=f=>new Promise(ok=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,1000/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.62))};img.onerror=()=>{URL.revokeObjectURL(u);ok(null)};img.src=u});
-$('f-ph').addEventListener('change',async e=>{const fs=[...e.target.files],a=ph;e.target.value='';if(!fs.length)return;
+/* leitura das fotos: JPG/PNG/WebP pelo navegador; HEIC/HEIF (fotos do iPhone, comuns no computador) com o
+   conversor vendor/heic-to.js, carregado só quando necessário. Aceita escolher, arrastar ou colar (Ctrl+V). */
+const isHeicF=f=>/\.hei[cf]$/i.test(f.name||'')||/^image\/hei[cf]/i.test(f.type||'');
+const isImgF=f=>/^image\//.test(f.type||'')||isHeicF(f)||/\.(jpe?g|png|webp|gif|bmp|avif|tiff?)$/i.test(f.name||'');
+let heicP=null;
+const heicLib=()=>heicP||(heicP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/heic-to.js';s.onload=()=>window.HeicTo?ok(window.HeicTo):no(new Error('heic'));s.onerror=()=>no(new Error('heic'));document.head.appendChild(s)}).catch(e=>{heicP=null;throw e}));
+const ldImg=b=>new Promise(ok=>{const img=new Image(),u=URL.createObjectURL(b);img.onload=()=>{URL.revokeObjectURL(u);ok(img.naturalWidth?img:null)};img.onerror=()=>{URL.revokeObjectURL(u);ok(null)};img.src=u});
+const toJpg=src=>{const w=src.naturalWidth||src.width,h=src.naturalHeight||src.height,k=Math.min(1,1000/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(src,0,0,c.width,c.height);src.close&&src.close();return c.toDataURL('image/jpeg',.62)};
+async function rdImg(f){/* devolve {d} com a foto (data URL JPEG) ou {e} com o motivo */
+ try{
+  let img=isHeicF(f)?null:await ldImg(f);
+  if(!img&&!isHeicF(f)&&self.createImageBitmap){try{img=await createImageBitmap(f)}catch(e){}}
+  if(!img){let H;try{H=await heicLib()}catch(e){return {e:isHeicF(f)?'heic-off':'fmt'}}
+   if(!isHeicF(f)&&!(await H.isHeic(f).catch(()=>false)))return {e:'fmt'};
+   try{img=await H({blob:f,type:'bitmap'})}catch(e){return {e:'fmt'}}}
+  return {d:toJpg(img)};
+ }catch(e){console.warn('foto',e);return {e:'fmt'}}
+}
+let phBusy=0;
+async function addPh(list){const a=ph,fs=[...list].filter(isImgF);if(!fs.length){if(list.length)toast('Esse arquivo não é uma imagem.');return}
  const room=MAXPH-a.length;if(room<=0){toast(`Máximo de ${MAXPH} fotos por registro.`);return}
- let bad=0;for(const f of fs.slice(0,room)){const d=await rdImg(f);if(d)a.push(d);else bad++;if(a===ph)showPh()}
- if(fs.length>room)toast(`Máximo de ${MAXPH} fotos por registro.`);else if(bad)toast(bad>1?'Não foi possível ler algumas imagens.':'Não foi possível ler a imagem.')});
+ phBusy++;$('f-phw').hidden=false;const bad=[];let off=0;
+ try{for(const f of fs.slice(0,room)){const r=await rdImg(f);if(r.d)a.push(r.d);else{bad.push(f.name||'imagem');if(r.e==='heic-off')off++}if(a===ph)showPh()}}
+ finally{if(!--phBusy)$('f-phw').hidden=true}
+ if(fs.length>room)toast(`Máximo de ${MAXPH} fotos por registro.`);
+ else if(off)toast('Para abrir fotos HEIC (do iPhone) é preciso estar com internet. Tente de novo conectado ou envie em JPG.');
+ else if(bad.length)toast(bad.length>1?`Não foi possível ler ${bad.length} imagens (formato não suportado).`:`Não foi possível ler "${bad[0]}" (formato não suportado).`)}
+$('f-ph').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)addPh(fs)});
+/* arrastar fotos para a janela do registro; em qualquer outro lugar, o navegador não abre o arquivo no lugar do app */
+const hasF=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+addEventListener('dragover',e=>{if(!hasF(e))return;e.preventDefault();const on=$('dlg').open;e.dataTransfer.dropEffect=on?'copy':'none';$('dlg').classList.toggle('drop',on)});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)$('dlg').classList.remove('drop')});
+addEventListener('drop',e=>{if(!hasF(e))return;e.preventDefault();$('dlg').classList.remove('drop');if($('dlg').open)addPh(e.dataTransfer.files);else toast('Abra um registro para adicionar fotos.')});
+addEventListener('paste',e=>{if(!$('dlg').open)return;const fs=[...(e.clipboardData?.files||[])];if(!fs.some(isImgF))return;e.preventDefault();addPh(fs)});
 $('f-phs').addEventListener('click',e=>{const b=e.target.closest('[data-phx]');if(!b)return;ph.splice(+b.dataset.phx,1);showPh()});
 $('f-can').addEventListener('click',()=>closeD($('dlg')));
 $('f-ok').addEventListener('click',()=>{
+ if(phBusy){toast('Aguarde: carregando as fotos…');return}
  if(!cc){toast('Escolha a classificação.');return}
  const o={item:cur.item,cls:cc,desc:$('f-desc').value.trim(),loc:$('f-loc').value.trim(),rec:$('f-rec').value.trim(),resp:$('f-resp').value.trim(),follow:$('f-fw').checked,photos:[...ph],photo:ph[0]||null,ts:Date.now()};
  let r=cur.id?ST.recs.find(x=>x.id===cur.id):null;

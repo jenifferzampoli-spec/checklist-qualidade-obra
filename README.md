@@ -10,6 +10,8 @@ PWA para checklist de qualidade e registro de visitas técnicas de obra.
   - `_blob.js` — armazenamento antigo (Vercel Blob): importa as visitas e copia as fotos para o Supabase Storage
     (mesmo caminho, sem `app/p/`), no máximo a cada 6 h; para de vez quando termina (controle em `app_estado`, chave `manutencao_blob`)
 - `supabase/migrations/` — migrações do banco (a mais recente é `…_manutencao_blob.sql`)
+- `vendor/heic-to.js` — conversor de fotos HEIC/HEIF (iPhone) para JPEG, carregado só quando uma foto nesse formato é escolhida
+  (biblioteca [heic-to](https://github.com/hoppergee/heic-to) 1.6.7, sem alterações; licença LGPL-3.0 em `vendor/heic-to.LICENSE`)
 - `manifest.webmanifest`, ícones — PWA
 
 ## Banco de dados (Supabase — projeto MonitoriasQualidade)
