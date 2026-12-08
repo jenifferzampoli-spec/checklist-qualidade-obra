@@ -4,14 +4,14 @@
 //   entrada: { push: [{state}], gone: [vid], have: ["vid:rev"] }
 //   saída:   { files: [{p, s}], all: [p], dead: [vid], written: [{vid, p}], now }
 import { body, rpc } from './_lib.js';
-import { importarBlob } from './_blob.js';
+import { manutencaoBlob } from './_blob.js';
 
 export default async function handler(req, res) {
-  if (req.method === 'GET') { // verificação de status: conexão com o banco e importação do Blob
+  if (req.method === 'GET') { // verificação de status: conexão com o banco e situação do armazenamento antigo (só leitura)
     try {
-      let importacao = null;
-      try { importacao = await importarBlob() } catch (e) { importacao = { erro: String(e && e.message || e) } }
-      return res.status(200).json({ ok: true, banco: 'Supabase', importacaoBlobFeita: await rpc('importacao_blob_feita'), importacao });
+      let blob = null;
+      try { blob = await rpc('manutencao_blob') } catch (e) { blob = { erro: String(e && e.message || e) } }
+      return res.status(200).json({ ok: true, banco: 'Supabase', importacaoBlobFeita: await rpc('importacao_blob_feita'), blob });
     } catch (e) { return res.status(500).json({ ok: false, error: String(e && e.message || e) }) }
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST' });
@@ -22,7 +22,7 @@ export default async function handler(req, res) {
     have: (Array.isArray(b.have) ? b.have : []).filter(v => typeof v === 'string'),
   };
   try {
-    await importarBlob().catch(e => console.error('importação do Blob', e));
+    await manutencaoBlob().catch(e => console.error('armazenamento antigo (Blob)', e));
     res.status(200).json(await rpc('sincronizar', { payload }));
   } catch (e) {
     console.error(e);
