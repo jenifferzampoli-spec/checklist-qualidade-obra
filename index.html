@@ -71,9 +71,15 @@ header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;paddin
 .mc .go{margin-top:6px;min-height:32px;padding:0;font-size:13.5px}
 .mc .rep{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:56px;height:56px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--acc);font-size:10.5px;font-weight:600;cursor:pointer}
 .mc .rep svg{width:24px;height:24px}
-.mc .rk{flex:none;width:34px;height:34px;border-radius:10px;background:var(--accbg);color:var(--acc);display:grid;place-items:center;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
-.rbar{display:flex;align-items:center;gap:10px;margin-top:10px}.rbar em{font-style:normal;font-size:13px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
-.mbar{flex:1;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.mbar i{display:block;height:100%;background:var(--acc);border-radius:0 4px 4px 0}
+.sbar{display:flex;gap:2px;height:12px;border-radius:4px;overflow:hidden;background:var(--soft)}.sbar i{display:block;min-width:4px}.sbar.sm{height:8px;margin-top:10px}
+.mc .st{display:flex;gap:6px 12px;flex-wrap:wrap;margin-top:8px;font-size:13px}.mc .st span{display:inline-flex;align-items:center;gap:5px}
+.rkc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 14px;margin:0;list-style:none}
+.rkc li{display:grid;grid-template-columns:28px 1fr auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.rkc li:first-child{border-top:0}
+.rkc .p{grid-row:span 3;font-weight:700;font-size:14px;color:var(--acc);font-variant-numeric:tabular-nums}
+.rkc b{font-size:14.5px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkc .t{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rkc .bw{grid-column:2/4;display:flex;gap:2px;height:8px;margin:4px 0 2px}.rkc .bw i{display:block;border-radius:2px}
+.rkc .lg{grid-column:2/4;display:flex;gap:14px}.rkc .lg small{color:var(--mute);font-size:12.5px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
 .start{padding-bottom:calc(var(--nav) + var(--sab) + 32px)}
 .nb[aria-current=page]{color:var(--acc)}.nb[aria-current=page] .pill{background:var(--accbg)}
 .vmon .tab[aria-selected=true]{color:var(--mute)}.vmon .tab[aria-selected=true] .pill{background:none}
@@ -862,14 +868,24 @@ const updAt=o=>Math.max(o.visit.mt||0,...o.recs.map(r=>r.ts||0));
 function ongoing(){const a=[];if(ST.visit.vid&&hasCur())a.push({cur:true,id:ST.visit.vid,visit:ST.visit,recs:ST.recs});
  ST.hist.forEach(h=>{if(!h.closed)a.push({cur:false,id:h.id,visit:h.visit,recs:h.recs})});return a.sort((x,y)=>updAt(y)-updAt(x))}
 const icRep='<svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>';
-/* tela de monitorias: totais (em andamento / finalizadas) e ranking das visitas em andamento por nº de apontamentos */
+const SHORT={des:['desvio','desvios'],mel:['melhoria','melhorias'],pos:['positivo','positivos'],na:['N.A.','N.A.']},KORD=['des','mel','pos','na'];
+const nCls=(recs,k)=>recs.filter(r=>r.cls===k).length;
+const sbar=(recs,sm)=>{const n=recs.length;return `<div class="sbar${sm?' sm':''}" role="img" aria-label="${KORD.map(k=>`${nCls(recs,k)} ${esc(CN[k])}`).join(', ')}">${n?KORD.map(k=>{const c=nCls(recs,k);return c?`<i class="c-${k}" style="flex:${c}" title="${esc(CN[k])}: ${c} (${Math.round(c*100/n)}%)"></i>`:''}).join(''):''}</div>`};
+/* tela de monitorias: totais, ranking das obras com mais desvios + melhorias e cartões das visitas em andamento */
 function dash(){const a=ongoing(),el=$('monBody');$('mcnt').textContent=a.length||'';if(!MON)return;
  const fin=ST.hist.filter(h=>h.closed).length;
- let h=`<div class="kpis k2"><div class="kpi"><b>${a.length}</b><span>monitoria${a.length!==1?'s':''} em andamento</span></div><div class="kpi"><b>${fin}</b><span>monitoria${fin!==1?'s':''} finalizada${fin!==1?'s':''}</span></div></div>`;
+ let h=`<div class="kpis"><div class="kpi"><b>${a.length}</b><span>monitoria${a.length!==1?'s':''} em andamento</span></div><div class="kpi"><b>${fin}</b><span>monitoria${fin!==1?'s':''} finalizada${fin!==1?'s':''}</span></div></div>`;
  if(!a.length){el.innerHTML=h+'<p class="sum" style="margin-top:16px">Nenhuma monitoria em andamento. As visitas iniciadas neste ou em outros aparelhos aparecem aqui até serem encerradas.</p>';return}
- const b=[...a].sort((x,y)=>y.recs.length-x.recs.length||updAt(y)-updAt(x)),mx=Math.max(1,b[0].recs.length);
- h+=`<h2>Ranking de apontamentos</h2>`+b.map((o,i)=>{const v=o.visit,m=o.recs.length,pos=b.findIndex(x=>x.recs.length===m)+1,t=updAt(o),ob=v.obra||'Obra não informada';
-  return `<div class="mc"><span class="rk" aria-label="${pos}º lugar">${pos}º</span><div class="mi"><b>${esc(ob)}${o.cur?'<span class="tag">aberta aqui</span>':''}</b><small>${fmtD(v.data)}${v.resp?' · '+esc(v.resp):''}${t?` · atualizada em ${new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}`:''}</small><div class="rbar"><div class="mbar" role="img" aria-label="${m} apontamento${m!==1?'s':''}"><i style="width:${m?Math.max(2,m*100/mx):0}%"></i></div><em>${m} apontamento${m!==1?'s':''}</em></div><button type="button" class="lnk go" data-dgo="${esc(o.id)}">${o.cur?'Continuar visita':'Abrir visita'}</button></div><button type="button" class="rep" data-drep="${esc(o.id)}" title="Abrir relatório (PDF)" aria-label="Relatório PDF da visita: ${esc(ob)}">${icRep}PDF</button></div>`}).join('');
+ /* ranking por obra (soma das visitas em andamento da mesma obra) */
+ const ob={};a.forEach(o=>{const k=o.visit.obra||'Obra não informada',x=ob[k]=ob[k]||{nm:k,des:0,mel:0};x.des+=nCls(o.recs,'des');x.mel+=nCls(o.recs,'mel')});
+ const rk=Object.values(ob).filter(x=>x.des+x.mel).sort((x,y)=>(y.des+y.mel)-(x.des+x.mel)||y.des-x.des||x.nm.localeCompare(y.nm,'pt-BR')).slice(0,5);
+ if(rk.length){const mx=rk[0].des+rk[0].mel;
+  h+=`<h2>Obras com mais desvios e melhorias</h2><ol class="rkc">${rk.map((x,i)=>{const t=x.des+x.mel,pos=rk.findIndex(y=>y.des+y.mel===t)+1;
+   return `<li><span class="p">${pos}º</span><b>${esc(x.nm)}</b><span class="t">${t}</span><div class="bw" role="img" aria-label="${x.des} desvios e ${x.mel} melhorias">${x.des?`<i class="c-des" style="width:${x.des*100/mx}%" title="Desvios: ${x.des}"></i>`:''}${x.mel?`<i class="c-mel" style="width:${x.mel*100/mx}%" title="Melhorias: ${x.mel}"></i>`:''}</div><div class="lg"><small><i class="dot c-des"></i>${x.des} ${SHORT.des[x.des!==1?1:0]}</small><small><i class="dot c-mel"></i>${x.mel} ${SHORT.mel[x.mel!==1?1:0]}</small></div></li>`}).join('')}</ol>`}
+ /* cartões das visitas em andamento */
+ h+=`<h2>Visitas em andamento</h2>`+[...a].sort((x,y)=>updAt(y)-updAt(x)).map(o=>{const v=o.visit,m=o.recs.length,f=o.recs.filter(r=>r.follow).length,t=updAt(o),nm=v.obra||'Obra não informada';
+  const st=m?KORD.map(k=>{const c=nCls(o.recs,k);return c?`<span><i class="dot c-${k}"></i>${c} ${SHORT[k][c>1?1:0]}</span>`:''}).join(''):'<span>Nenhum registro ainda</span>';
+  return `<div class="mc"><div class="mi"><b>${esc(nm)}${o.cur?'<span class="tag">aberta aqui</span>':''}</b><small>${fmtD(v.data)}${v.resp?' · '+esc(v.resp):''} · ${m} registro${m!==1?'s':''}${f?` · ${f} requer${f>1?'em':''} acompanhamento`:''}</small>${m?sbar(o.recs,1):''}<div class="st">${st}</div>${t?`<small>Atualizada em ${new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small>`:''}<button type="button" class="lnk go" data-dgo="${esc(o.id)}">${o.cur?'Continuar visita':'Abrir visita'}</button></div><button type="button" class="rep" data-drep="${esc(o.id)}" title="Abrir relatório (PDF)" aria-label="Relatório PDF da visita: ${esc(nm)}">${icRep}PDF</button></div>`}).join('');
  el.innerHTML=h}
 async function copyText(r,msg){try{await navigator.clipboard.writeText(r);toast(msg)}catch(e){const ta=document.createElement('textarea');ta.value=r;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg)}catch(x){toast('Não foi possível copiar.')}ta.remove()}}
 const showP=s=>{$('pan').hidden=!s;$('scrim').hidden=!s;if(s){PM='cur';panel()}};
