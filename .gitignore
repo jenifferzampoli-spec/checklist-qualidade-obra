@@ -3,7 +3,7 @@ node_modules/
 .env*
 *.log
 .DS_Store
-# dados (visitas/fotos ficam no Vercel Blob)
+# dados (visitas e fotos ficam no Supabase)
 data/
 *.csv
 *.xlsx
