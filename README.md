@@ -8,7 +8,7 @@ PWA para checklist de qualidade e registro de visitas técnicas de obra.
   - `photo.js` — grava fotos no Supabase Storage (bucket `fotos`, público)
   - `img.js` — repassa fotos pelo próprio domínio (montagem do PDF)
   - `_blob.js` — importação única dos dados antigos do Vercel Blob
-- `supabase/migrations/` — migrações do banco (já aplicadas no projeto)
+- `supabase/migrations/` — migrações do banco (aplicar a mais recente, `…_varias_fotos_por_registro.sql`, se ainda não estiver no projeto)
 - `manifest.webmanifest`, ícones — PWA
 
 ## Banco de dados (Supabase — projeto MonitoriasQualidade)
@@ -16,7 +16,7 @@ PWA para checklist de qualidade e registro de visitas técnicas de obra.
 | Tabela | Conteúdo |
 |---|---|
 | `visitas` | uma linha por visita (obra, data, responsável, encerrada/excluída, `estado` completo em JSON, `rev`) |
-| `registros` | observações de cada visita (item do checklist, classificação, descrição, local, foto…) |
+| `registros` | observações de cada visita (item do checklist, classificação, descrição, local, fotos: `fotos_urls` com todas, `foto_url` com a 1ª…) |
 | `obras`, `responsaveis` | cadastros usados nas listas do app |
 | `checklist_secoes`, `checklist_itens`, `classificacoes` | catálogo do checklist (as chaves de item são as do app: `E1.1`, `C2.1`, `S3.4`, `H1`, `G`…) |
 | `app_estado` | controle interno (cadastro sincronizado, importação do Blob) |
