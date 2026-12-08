@@ -1184,11 +1184,11 @@ async function pdfS(o){
  /* bloco do gráfico */
  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(...NAVY);doc.text(fix('Como foi a visita'),M,y+5);doc.setDrawColor(...GOLD);doc.setLineWidth(0.6);doc.line(M,y+7.5,M+14,y+7.5);doc.setLineWidth(0.2);y+=13;
  const bh=80;doc.setFillColor(...LIGHT);doc.roundedRect(M,y,CW,bh,3,3,'F');
- const D=62,dx=M+6,dy=y+(bh-D)/2;doc.addImage(donut(cnt),'JPEG',dx,dy,D,D);
- doc.setFillColor(255,255,255);doc.circle(dx+D/2,dy+D/2,D*0.33-0.3,'F');
- doc.setFont('helvetica','bold');doc.setFontSize(24);doc.setTextColor(...INK);doc.text(String(tot),dx+D/2,dy+D/2+1.5,{align:'center'});
- doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...MUTE);doc.text(tot===1?'apontamento':'apontamentos',dx+D/2,dy+D/2+6.5,{align:'center'});
- const lx=dx+D+10,lw=M+CW-6-lx;let ly=y+9;
+ const DS=62,dx=M+6,dy=y+(bh-DS)/2;doc.addImage(donut(cnt),'JPEG',dx,dy,DS,DS);
+ doc.setFillColor(255,255,255);doc.circle(dx+DS/2,dy+DS/2,DS*0.33-0.3,'F');
+ doc.setFont('helvetica','bold');doc.setFontSize(24);doc.setTextColor(...INK);doc.text(String(tot),dx+DS/2,dy+DS/2+1.5,{align:'center'});
+ doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...MUTE);doc.text(tot===1?'apontamento':'apontamentos',dx+DS/2,dy+DS/2+6.5,{align:'center'});
+ const lx=dx+DS+10,lw=M+CW-6-lx;let ly=y+9;
  cnt.forEach(([k,n])=>{const pct=tot?Math.round(n*100/tot):0;
   doc.setFillColor(...PC[k]);doc.roundedRect(lx,ly,13,13,2,2,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(String(n),lx+6.5,ly+8.8,{align:'center'});
   doc.setTextColor(...INK);doc.setFontSize(11);doc.text(fix(CN[k]),lx+17,ly+4.6);
@@ -1217,7 +1217,11 @@ async function pdfS(o){
  /* registros por classificação, com fotos */
  const PHW=(CW-12-8)/3,PHH=46,MXP=3;
  const phSz=d=>{try{const p=doc.getImageProperties(d);let w=PHW,h=w*p.height/p.width;if(h>PHH){h=PHH;w=h*p.width/p.height}return [d,w,h]}catch(e){return null}};
- const cardH=r=>{const th=lines(label(r.item),11,CW-12,'bold').length*5.2,fh=[r.desc,r.loc,r.rec].filter(Boolean).reduce((t,b)=>t+lines(b,10,CW-12-28).length*4.8+1.5,0),ps=phs(r).slice(0,MXP).map(phSz).filter(Boolean),ph=ps.length?Math.max(...ps.map(x=>x[2]))+6:0;return 7+th+1+fh+(r.follow?7:0)+ph+(phs(r).length>MXP?5:0)+8};
+ const svc=id=>{if(id==='G')return ['ÁREA','Observação geral da visita'];const cap=t=>{t=String(t||'').toLowerCase();return t.charAt(0).toUpperCase()+t.slice(1)};
+  const m=/^([SH])(\d+)/.exec(id);if(m){const sv=(m[1]==='S'?D.serv:D.serh)[m[2]-1];if(!sv)return null;return ['SERVIÇO',m[1]==='S'?`${sv.code?sv.code+'. ':''}${cap(sv.n)} · Vagão ${sv.v} (edificação)`:`${sv.code?sv.code+'. ':''}${cap(sv.n||sv.hdr)} (infraestrutura)`]}
+  const x=IDX[id];return x?['ÁREA',`${x.fn} · ${cap(String(x.grp||'').replace(/^\d+\.\s*/,''))}`]:null};
+ const svH=r=>svc(r.item)?lines(svc(r.item)[1],9,CW-12-24).length*4.2+2:0;
+ const cardH=r=>{const th=lines(label(r.item),11,CW-12,'bold').length*5.2+svH(r),fh=[r.desc,r.loc,r.rec].filter(Boolean).reduce((t,b)=>t+lines(b,10,CW-12-28).length*4.8+1.5,0),ps=phs(r).slice(0,MXP).map(phSz).filter(Boolean),ph=ps.length?Math.max(...ps.map(x=>x[2]))+6:0;return 7+th+1+fh+(r.follow?7:0)+ph+(phs(r).length>MXP?5:0)+8};
  let sn=0;
  for(const [k,n] of cnt){if(!n)continue;sn++;const rs=o.recs.filter(r=>r.cls===k);
   need(22+Math.min(cardH(rs[0]),H-80));
@@ -1231,7 +1235,9 @@ async function pdfS(o){
    need(Math.min(cardH(r),H-40));
    const y0=y,p0=doc.getNumberOfPages();doc.setDrawColor(...LINE);doc.setFillColor(255,255,255);
    /* cartão: se não couber na página, é desenhado em partes */
-   y+=7;doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...INK);tl.forEach(l=>{doc.text(l,M+6,y);y+=5.2});y+=1;
+   y+=7;doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...INK);tl.forEach(l=>{doc.text(l,M+6,y);y+=5.2});
+   {const sv=svc(r.item);if(sv){const sl=lines(sv[1],9,CW-12-24);doc.setFillColor(...tint(PC[k],.88));doc.roundedRect(M+6,y-2.6,CW-12,sl.length*4.2+2.6,1.2,1.2,'F');doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...PC[k]);doc.text(fix(sv[0]),M+8.5,y+1.6);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...INK);sl.forEach((l,j)=>doc.text(l,M+30,y+1.7+j*4.2));y+=sl.length*4.2+2.6}}
+   y+=1;
    fl.forEach(([a,l])=>{need(l.length*4.8+2);doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...PC[k]);doc.text(fix(a.toUpperCase()),M+6,y+3.4);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...INK);l.forEach((ln,j)=>doc.text(ln,M+34,y+3.4+j*4.8));y+=l.length*4.8+1.5});
    if(r.follow){need(7);doc.setFillColor(250,240,214);doc.roundedRect(M+6,y+0.5,46,5.4,1.4,1.4,'F');doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...PC.ate);doc.text('REQUER ACOMPANHAMENTO',M+9,y+4.2);y+=7}
    if(prow.length)y+=2;
