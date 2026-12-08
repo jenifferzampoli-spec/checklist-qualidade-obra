@@ -60,6 +60,7 @@ async function importarVisitas(blobs) {
       try { return f ? JSON.parse(f.buf.toString('utf8')) : null } catch { return null }
     }));
     part.forEach(s => s ? states.push(s) : falhas++);
+    if (!states.length && falhas >= 5) { falhas += files.length - i - 5 > 0 ? files.length - i - 5 : 0; break } // o Blob não responde
   }
   if (gone.length) await rpc('sincronizar', { payload: { gone, push: [], have: [] } });
   for (let i = 0; i < states.length; i += 10) {
@@ -71,15 +72,16 @@ async function importarVisitas(blobs) {
 /* cópia das fotos (app/p/...) para o Supabase Storage, dentro de um tempo máximo por execução */
 async function copiarFotos(blobs, t0) {
   const fotos = blobs.filter(x => x.pathname.startsWith(FOTOS));
-  let copiadas = 0, jaTinha = 0, falhas = 0, faltam = 0;
+  let copiadas = 0, jaTinha = 0, falhas = 0, faltam = 0, fora = false;
   for (const x of fotos) {
-    if (Date.now() - t0 > TEMPO) { faltam++; continue }
+    if (fora || Date.now() - t0 > TEMPO) { faltam++; continue }
+    if (falhas >= 3 && !copiadas) { fora = true; faltam++; continue } // o Blob não responde: para e tenta na próxima janela
     if (await existeCopia(x.pathname)) { jaTinha++; continue }
     const f = await baixarBlob(x.url, true);
     if (!f) { falhas++; continue }
     try { await guardarCopia(x.pathname, f); copiadas++ } catch { falhas++ }
   }
-  return { total: fotos.length, copiadas, jaTinha, falhas, faltam };
+  return { total: fotos.length, copiadas, jaTinha, falhas, faltam, blobFora: fora };
 }
 
 /* chamada pela sincronização; na maior parte das vezes só confere o controle e sai */
@@ -103,7 +105,7 @@ export async function manutencaoBlob() {
     }
     const f = await copiarFotos(blobs, agora);
     novo.copia = f; novo.fotos = f.falhas || f.faltam ? 'pendente' : 'ok';
-    if (f.faltam) { novo.tentativa = new Date(agora - ESPERA + 60e3).toISOString(); ultimaLocal = agora - ESPERA + 60e3 } // falta pouco: tenta de novo em 1 minuto
+    if (f.faltam && !f.falhas) { novo.tentativa = new Date(agora - ESPERA + 60e3).toISOString(); ultimaLocal = agora - ESPERA + 60e3 } // falta pouco: tenta de novo em 1 minuto
   } catch (e) { novo.erro = String(e && e.message || e).slice(0, 300) }
   await rpc('marcar_manutencao_blob', { info: novo });
   return (cache = novo);
