@@ -7,6 +7,13 @@ import { body, rpc } from './_lib.js';
 import { importarBlob } from './_blob.js';
 
 export default async function handler(req, res) {
+  if (req.method === 'GET') { // verificação de status: conexão com o banco e importação do Blob
+    try {
+      let importacao = null;
+      try { importacao = await importarBlob() } catch (e) { importacao = { erro: String(e && e.message || e) } }
+      return res.status(200).json({ ok: true, banco: 'Supabase', importacaoBlobFeita: await rpc('importacao_blob_feita'), importacao });
+    } catch (e) { return res.status(500).json({ ok: false, error: String(e && e.message || e) }) }
+  }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST' });
   let b; try { b = await body(req) } catch { return res.status(400).json({ error: 'JSON inválido' }) }
   const payload = {

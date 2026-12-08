@@ -12,7 +12,8 @@ export default async function handler(req, res) {
   let u; try { u = new URL(String(req.query.u || '')) } catch { return res.status(400).end() }
   if (!permitido(u)) return res.status(400).end();
   try {
-    const r = await fetch(u);
+    const blob = u.hostname.endsWith('.blob.vercel-storage.com') && process.env.BLOB_READ_WRITE_TOKEN;
+    const r = await fetch(u, blob ? { headers: { authorization: `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}` } } : {});
     if (!r.ok) return res.status(r.status).end();
     res.setHeader('Content-Type', r.headers.get('content-type') || 'image/jpeg');
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
