@@ -2,8 +2,34 @@
 
 PWA para checklist de qualidade e registro de visitas técnicas de obra.
 
-- `index.html` — aplicação (front-end, geração de PDF com jsPDF embutido)
-- `api/` — funções serverless da Vercel (sincronização de visitas e fotos via Vercel Blob)
+- `index.html` — aplicação (front-end, geração de PDF com jsPDF embutido). Funciona offline; os dados ficam no aparelho e são sincronizados quando há internet.
+- `api/` — funções serverless da Vercel:
+  - `sync.js` — sincroniza visitas e cadastros com o banco (chama `public.sincronizar` no Supabase)
+  - `photo.js` — grava fotos no Supabase Storage (bucket `fotos`, público)
+  - `img.js` — repassa fotos pelo próprio domínio (montagem do PDF)
+  - `_blob.js` — importação única dos dados antigos do Vercel Blob
+- `supabase/migrations/` — migrações do banco (já aplicadas no projeto)
 - `manifest.webmanifest`, ícones — PWA
 
-Deploy: Vercel (região `gru1`). Requer um Blob Store conectado ao projeto (variável `BLOB_READ_WRITE_TOKEN`, configurada na Vercel — não versionar).
+## Banco de dados (Supabase — projeto MonitoriasQualidade)
+
+| Tabela | Conteúdo |
+|---|---|
+| `visitas` | uma linha por visita (obra, data, responsável, encerrada/excluída, `estado` completo em JSON, `rev`) |
+| `registros` | observações de cada visita (item do checklist, classificação, descrição, local, foto…) |
+| `obras`, `responsaveis` | cadastros usados nas listas do app |
+| `checklist_secoes`, `checklist_itens`, `classificacoes` | catálogo do checklist (as chaves de item são as do app: `E1.1`, `C2.1`, `S3.4`, `H1`, `G`…) |
+| `app_estado` | controle interno (cadastro sincronizado, importação do Blob) |
+
+O app não acessa as tabelas diretamente: a chave publicável só pode chamar a função `sincronizar` e enviar
+fotos ao bucket `fotos`. A mescla entre aparelhos é feita no banco (registro mais recente vence; exclusões
+são somadas; dados da visita seguem a edição mais recente).
+
+## Variáveis de ambiente (Vercel)
+
+- `SUPABASE_URL` — `https://wkryczdpbegdfsaqnhcm.supabase.co`
+- `SUPABASE_PUBLISHABLE_KEY` — chave publicável do projeto (ou `SUPABASE_SECRET_KEY`, se preferir usar a secreta)
+- `BLOB_READ_WRITE_TOKEN` — opcional; enquanto existir, a 1ª sincronização importa as visitas antigas do Vercel Blob
+  (fica registrado em `app_estado`, roda uma vez só). Pode ser removida depois.
+
+Deploy: Vercel. Nenhum segredo é versionado.

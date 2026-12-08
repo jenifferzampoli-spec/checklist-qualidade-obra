@@ -1006,9 +1006,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pan').hidden)sh
 try{navigator.storage?.persist?.()}catch(e){}
 document.addEventListener('touchstart',()=>{},{passive:true});
 
-/* ---------- sincronização com o servidor (Vercel) ---------- */
+/* ---------- sincronização com o servidor (API Vercel → banco Supabase) ---------- */
 var CAN=/^https?:$/.test(location.protocol),syT=null,syBusy=false,syAgain=false,syLast=0;
-function SY(){return ST.sy||(ST.sy={files:{},h:{},gone:[]})}
+/* sy2: controle da sincronização com o Supabase; na 1ª vez cada aparelho reenvia todas as suas visitas (as exclusões pendentes são mantidas) */
+function SY(){if(!ST.sy2){ST.sy2={files:{},h:{},gone:(ST.sy&&Array.isArray(ST.sy.gone))?ST.sy.gone:[]};delete ST.sy}return ST.sy2}
 const save0=()=>{try{LS?.setItem(KEY,JSON.stringify(ST))}catch(e){}};
 const hashS=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(Math.imul(h,33)^s.charCodeAt(i))>>>0;return h.toString(36)+'.'+s.length};
 const vstate=(v,recs,closed)=>({vid:v.vid,visit:{obra:v.obra||'',data:v.data||'',resp:v.resp||'',acomp:v.acomp||''},del:v.del||[],recs,closed:closed||null,mt:v.mt||0});

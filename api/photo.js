@@ -1,6 +1,6 @@
-// Recebe uma foto (data URL JPEG) e grava no Blob; devolve o endereço público.
-import { put } from '@vercel/blob';
-import { ID, ROOT, body } from './_lib.js';
+// Recebe uma foto (data URL) e grava no Supabase Storage (bucket "fotos"); devolve o endereço público.
+import { randomBytes } from 'node:crypto';
+import { ID, body, upload } from './_lib.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST' });
@@ -12,8 +12,9 @@ export default async function handler(req, res) {
   const buf = Buffer.from(m[2], 'base64');
   if (buf.length > 3_500_000) return res.status(413).json({ error: 'Imagem muito grande' });
   try {
-    const r = await put(`${ROOT}p/${vid}/${rid}.${m[1] === 'jpeg' ? 'jpg' : m[1]}`, buf, { access: 'public', addRandomSuffix: true, contentType: 'image/' + m[1], cacheControlMaxAge: 31536000 });
-    res.status(200).json({ url: r.url });
+    const ext = m[1] === 'jpeg' ? 'jpg' : m[1];
+    const url = await upload(`${vid}/${rid}-${randomBytes(6).toString('hex')}.${ext}`, buf, 'image/' + m[1]);
+    res.status(200).json({ url });
   } catch (e) {
     console.error(e);
     res.status(500).json({ error: 'Falha ao gravar a foto' });
