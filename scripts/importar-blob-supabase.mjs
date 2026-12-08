@@ -1,114 +1,102 @@
-// Importa as visitas gravadas no Vercel Blob (app/v/<vid>/*.json, app/x/<vid>.json)
-// para o banco Supabase "MonitoriasQualidade".
+// Importa as visitas do app para o banco Supabase "MonitoriasQualidade".
 //
-// Uso (na raiz do projeto, depois de `npm install`):
-//   vercel env pull .env.local          # traz BLOB_READ_WRITE_TOKEN
-//   SUPABASE_URL=https://wkryczdpbegdfsaqnhcm.supabase.co \
-//   SUPABASE_SERVICE_ROLE_KEY=... \
-//   node --env-file=.env.local scripts/importar-blob-supabase.mjs [--dry-run]
+// Fontes (pode combinar):
+//   - Vercel Blob (app/v/<vid>/*.json, app/x/<vid>.json) — precisa de BLOB_READ_WRITE_TOKEN
+//     e o Blob Store ativo (store suspenso responde 403 "Your store is blocked").
+//   - --backup arquivo.json  — cópia de segurança gerada pelo próprio app
+//     (menu "Salvar cópia de segurança"); pode repetir a opção para vários aparelhos.
 //
-// O script só LÊ o Blob; não apaga nem altera nada lá. No Supabase faz upsert
-// (pode rodar mais de uma vez). Com --dry-run grava data/import.json e não envia nada.
-import { list } from '@vercel/blob';
-import { mkdir, writeFile } from 'node:fs/promises';
+// Destino:
+//   - padrão: upsert via REST (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY)
+//   - --sql saida.sql: só gera o SQL (upsert idempotente) para rodar no SQL Editor
+//   - --dry-run: só grava data/import.json
+//
+// Exemplos:
+//   vercel env pull .env.local
+//   node --env-file=.env.local scripts/importar-blob-supabase.mjs --sql data/import.sql
+//   node scripts/importar-blob-supabase.mjs --no-blob --backup backup-monitoramento-prc-2026-12-08.json --sql data/import.sql
+//
+// Nunca apaga nem altera nada no Blob. No Supabase usa public.sincronizar (idempotente: pode rodar mais de uma vez).
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
 
-const DRY = process.argv.includes('--dry-run');
+const argv = process.argv.slice(2);
+const opt = n => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : null };
+const DRY = argv.includes('--dry-run');
+const SQL = opt('--sql');
+const USE_BLOB = !argv.includes('--no-blob');
+const BACKUPS = argv.flatMap((a, i) => (a === '--backup' ? [argv[i + 1]] : []));
 const ROOT = 'app/';
 const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
-if (!process.env.BLOB_READ_WRITE_TOKEN) throw new Error('Defina BLOB_READ_WRITE_TOKEN');
-if (!DRY && (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY)) throw new Error('Defina SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY');
+if (USE_BLOB && !process.env.BLOB_READ_WRITE_TOKEN) throw new Error('Defina BLOB_READ_WRITE_TOKEN (ou use --no-blob)');
+if (!DRY && !SQL && (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY)) throw new Error('Defina SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY (ou use --sql / --dry-run)');
 
 async function listAll(prefix) {
   const out = []; let cursor;
-  do { const r = await list({ prefix, cursor, limit: 1000 }); out.push(...r.blobs); cursor = r.hasMore ? r.cursor : undefined } while (cursor);
+  do {
+    const u = new URL('https://vercel.com/api/blob/');
+    u.searchParams.set('prefix', prefix); u.searchParams.set('limit', '1000'); if (cursor) u.searchParams.set('cursor', cursor);
+    const r = await fetch(u, { headers: { authorization: `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}`, 'x-api-version': '11' }, signal: AbortSignal.timeout(30000) });
+    if (!r.ok) throw new Error(`listagem do Blob: ${r.status} ${await r.text()}`);
+    const j = await r.json(); out.push(...j.blobs); cursor = j.hasMore ? j.cursor : undefined;
+  } while (cursor);
   return out;
 }
-const ts = n => (n ? new Date(n).toISOString() : null);
-const dateOnly = s => (/^\d{4}-\d{2}-\d{2}$/.test(s || '') ? s : null);
 
-// mesma regra de mesclagem do app (index.html: mergeRecs / applyRemote)
-function merge(states) {
-  const v = { vid: states[0].vid, visit: {}, del: new Set(), recs: new Map(), closed: null, mt: 0 };
-  for (const s of states.sort((a, b) => (a.mt || 0) - (b.mt || 0))) {
-    (s.del || []).forEach(id => v.del.add(id));
-    for (const r of s.recs || []) {
-      if (!r || !r.id) continue;
-      const o = v.recs.get(r.id), url = x => x.photo && !String(x.photo).startsWith('data:');
-      if (!o || (r.ts || 0) > (o.ts || 0) || ((r.ts || 0) === (o.ts || 0) && url(r) && !url(o))) v.recs.set(r.id, r);
-    }
-    if ((s.mt || 0) >= v.mt) { v.visit = { ...v.visit, ...(s.visit || {}) }; v.mt = s.mt || 0; v.closed = s.closed || null }
-  }
-  return v;
-}
-
-const blobs = await listAll(ROOT);
-console.log(`${blobs.length} arquivos no Blob`);
-const dead = new Set(blobs.filter(b => b.pathname.startsWith(ROOT + 'x/')).map(b => b.pathname.slice(ROOT.length + 2, -5)));
-const files = blobs.filter(b => b.pathname.startsWith(ROOT + 'v/'));
+const dead = new Set();
 const states = [];
-for (const b of files) {
-  const r = await fetch(b.url);
-  if (!r.ok) { console.warn('falha ao ler', b.pathname, r.status); continue }
-  states.push({ ...(await r.json()), _uploadedAt: b.uploadedAt });
-}
-
-const cad = { obras: new Set(), resps: new Set() };
-const byVid = new Map();
-for (const s of states) {
-  if (s.kind === 'cad') { (s.obras || []).forEach(o => o && cad.obras.add(String(o).trim())); (s.resps || []).forEach(o => o && cad.resps.add(String(o).trim())); continue }
-  if (!s.vid) continue;
-  if (!byVid.has(s.vid)) byVid.set(s.vid, []);
-  byVid.get(s.vid).push(s);
-}
-
-const visitas = [], registros = [];
-for (const [vid, list_] of byVid) {
-  const v = merge(list_);
-  const obra = (v.visit.obra || '').trim();
-  if (obra) cad.obras.add(obra);
-  if (v.visit.resp) cad.resps.add(v.visit.resp.trim());
-  visitas.push({
-    vid, obra, data: dateOnly(v.visit.data), responsavel: v.visit.resp || '', acompanhante: v.visit.acomp || '',
-    encerrada_em: ts(v.closed), modificada_em: ts(v.mt), excluida_em: dead.has(vid) ? new Date().toISOString() : null,
-  });
-  for (const r of v.recs.values()) {
-    registros.push({
-      id: r.id, vid, item_chave: r.item || 'G', classificacao: r.cls === 'ate' ? 'mel' : (r.cls || 'na'),
-      descricao: r.desc || '', local: r.loc || '', recomendacao: r.rec || '', responsavel: r.resp || '',
-      acompanhar: !!r.follow, foto_url: r.photo && !String(r.photo).startsWith('data:') ? r.photo : null,
-      registrado_em: ts(r.ts), excluido_em: v.del.has(r.id) ? new Date().toISOString() : null,
-    });
+if (USE_BLOB) {
+  const blobs = await listAll(ROOT);
+  console.log(`${blobs.length} arquivos no Blob`);
+  blobs.filter(b => b.pathname.startsWith(ROOT + 'x/')).forEach(b => dead.add(b.pathname.slice(ROOT.length + 2, -5)));
+  let fail = 0;
+  for (const b of blobs.filter(b => b.pathname.startsWith(ROOT + 'v/'))) {
+    const r = await fetch(b.url, { signal: AbortSignal.timeout(30000) });
+    if (!r.ok) { fail++; console.warn('falha ao ler', b.pathname, r.status, (await r.text()).slice(0, 60)); continue }
+    states.push(await r.json());
   }
+  if (fail) throw new Error(`${fail} arquivo(s) do Blob não puderam ser lidos — nada foi importado.`);
 }
-const obras = [...cad.obras].filter(Boolean).map(nome => ({ nome }));
-const responsaveis = [...cad.resps].filter(Boolean).map(nome => ({ nome }));
-console.log(`${visitas.length} visitas, ${registros.length} registros, ${obras.length} obras, ${responsaveis.length} responsáveis`);
+// cópia de segurança do app = estado do localStorage: { visit, recs, hist:[{id,visit,recs,closed}], cad:{obras,resps}, sy:{gone} }
+for (const f of BACKUPS) {
+  const o = JSON.parse(await readFile(f, 'utf8'));
+  if (!o || !Array.isArray(o.recs)) throw new Error(`${f}: não parece uma cópia de segurança do app`);
+  const st = (v, recs, closed) => ({ vid: v.vid, visit: v, del: v.del || [], recs: recs || [], closed: closed || null, mt: v.mt || 0 });
+  if (o.visit && o.visit.vid && (o.recs.length || o.visit.obra)) states.push(st(o.visit, o.recs, null));
+  for (const h of o.hist || []) { const v = { ...(h.visit || {}) }; v.vid = v.vid || h.id; if (v.vid) states.push(st(v, h.recs, h.closed)) }
+  if (o.cad) states.push({ vid: 'cadastro', kind: 'cad', obras: o.cad.obras || [], resps: o.cad.resps || [] });
+  ((o.sy && o.sy.gone) || []).forEach(v => dead.add(v));
+  console.log(`${f}: ${1 + (o.hist || []).length} visita(s) lida(s)`);
+}
+
+// Envia tudo pela função public.sincronizar(payload) — a mesma que o app usa —,
+// que mescla com o que já está no banco e preenche visitas.estado/rev e as tabelas normalizadas.
+const visitStates = states.filter(s => s.kind !== 'cad' && s.vid && s.vid !== 'cadastro');
+const cadStates = states.filter(s => s.kind === 'cad');
+const payloads = [];
+if (dead.size) payloads.push({ gone: [...dead], push: [], have: [] });
+for (let i = 0; i < visitStates.length; i += 10) payloads.push({ push: visitStates.slice(i, i + 10).map(state => ({ state })), gone: [], have: [] });
+if (cadStates.length) payloads.push({ push: cadStates.map(state => ({ state })), gone: [], have: [] });
+console.log(`${visitStates.length} versões de visitas, ${cadStates.length} cadastro(s), ${dead.size} visitas excluídas`);
 
 if (DRY) {
   await mkdir('data', { recursive: true });
-  await writeFile('data/import.json', JSON.stringify({ obras, responsaveis, visitas, registros }, null, 1));
+  await writeFile('data/import.json', JSON.stringify(payloads, null, 1));
   console.log('Gravado data/import.json (nada enviado ao Supabase).');
   process.exit(0);
 }
-
-async function up(table, rows, onConflict) {
-  if (!rows.length) return [];
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?on_conflict=${onConflict}`, {
-    method: 'POST',
-    headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
-    body: JSON.stringify(rows),
-  });
-  if (!r.ok) throw new Error(`${table}: ${r.status} ${await r.text()}`);
-  return r.json();
+if (SQL) {
+  const lit = j => `'${JSON.stringify(j).replace(/'/g, "''")}'::jsonb`;
+  const out = payloads.map(p => `select public.sincronizar(${lit(p)}) is not null as ok;`).join('\n') + '\n';
+  await writeFile(SQL, out);
+  console.log(`SQL gravado em ${SQL} (${out.length} bytes).`);
+  process.exit(0);
 }
-const obrasDb = await up('obras', obras, 'nome');
-await up('responsaveis', responsaveis, 'nome');
-const obraId = new Map(obrasDb.map(o => [o.nome, o.id]));
-await up('visitas', visitas.map(v => ({ ...v, obra_id: obraId.get(v.obra) ?? null })), 'vid');
-
-// itens que não existem mais no catálogo atual caem em "G" (observação geral) com aviso na descrição
-const cat = await (await fetch(`${SUPABASE_URL}/rest/v1/checklist_itens?select=chave`, { headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` } })).json();
-const known = new Set(cat.map(c => c.chave));
-for (const r of registros) if (!known.has(r.item_chave)) { r.descricao = `[item original ${r.item_chave}] ${r.descricao}`; r.item_chave = 'G' }
-for (let i = 0; i < registros.length; i += 500) await up('registros', registros.slice(i, i + 500), 'id');
+for (const payload of payloads) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/sincronizar`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ payload }),
+  });
+  if (!r.ok) throw new Error(`sincronizar: ${r.status} ${await r.text()}`);
+}
 console.log('Importação concluída.');
