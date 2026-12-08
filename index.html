@@ -58,7 +58,20 @@ header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;paddin
 .hd .tt span{font-size:12.5px;opacity:.72}
 /* tela inicial */
 .start{padding-block:24px 48px;max-width:560px}
-.dash{margin:0 0 26px}.dash h2{font-size:12.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.mon{padding-block:24px calc(var(--nav) + var(--sab) + 32px);max-width:720px}
+.mon h2{font-size:12.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin:26px 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:600px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:28px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px;margin-top:4px;line-height:1.25}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.sbar{display:flex;gap:2px;height:12px;border-radius:4px;overflow:hidden;background:var(--soft)}.sbar i{display:block;min-width:4px}.sbar.sm{height:8px;margin-top:10px}
+.lgd{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px;font-size:13.5px}@media(min-width:600px){.lgd{grid-template-columns:1fr 1fr;column-gap:24px}}
+.mon h1{font-size:24px;font-weight:600;margin:0;line-height:1.15}.mon .lead{color:var(--mute);margin:2px 0 0;font-size:14.5px;line-height:1.4}
+.lgd span{display:flex;align-items:center;gap:7px}.lgd em{font-style:normal;color:var(--mute);margin-left:auto;font-variant-numeric:tabular-nums}
+.att{list-style:none;margin:0;padding:0}.att li{padding:9px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.35}.att li:first-child{border-top:0;padding-top:0}.att small{display:block;color:var(--mute);font-size:12.5px}
+.mhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:26px 0 10px}.mhd h2{margin:0}
+.mhd .seg{margin:0}.mhd .seg .vg{padding:6px 10px;font-size:13px}
 .mc{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px 14px;margin-bottom:10px}
 .mc .mi{flex:1;min-width:0}.mc b{display:block;font-size:15.5px;line-height:1.3}.mc small{display:block;color:var(--mute);font-size:13px;margin-top:2px;line-height:1.35}
 .mc .tag{display:inline-block;vertical-align:2px;font-size:11px;font-weight:600;background:var(--accbg);color:var(--acc);border-radius:6px;padding:1px 6px;margin-left:6px}
@@ -66,6 +79,10 @@ header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;paddin
 .mc .go{margin-top:6px;min-height:32px;padding:0;font-size:13.5px}
 .mc .rep{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:56px;height:56px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--acc);font-size:10.5px;font-weight:600;cursor:pointer}
 .mc .rep svg{width:24px;height:24px}
+.start{padding-bottom:calc(var(--nav) + var(--sab) + 32px)}
+.nb[aria-current=page]{color:var(--acc)}.nb[aria-current=page] .pill{background:var(--accbg)}
+.vmon .tab[aria-selected=true]{color:var(--mute)}.vmon .tab[aria-selected=true] .pill{background:none}
+.nb #mcnt{position:absolute;top:5px;left:calc(50% + 6px);font-style:normal;background:var(--acc);color:var(--card);border-radius:10px;padding:0 6px;font-size:11px;line-height:18px;min-width:18px;text-align:center;border:2px solid var(--card)}.nb #mcnt:empty{display:none}
 .hero{display:flex;align-items:center;gap:14px;margin:4px 0 18px}
 .hero .ic{width:52px;height:52px;border-radius:16px;background:var(--accbg);color:var(--acc);display:grid;place-items:center}
 .hero .ic svg{width:28px;height:28px}
@@ -121,7 +138,7 @@ main{padding-block:4px calc(var(--nav) + var(--sab) + 32px)}
 .intro{color:var(--mute);font-size:15px;margin:0 0 14px}
 /* navegação inferior */
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-top:1px solid var(--line);padding-bottom:var(--sab)}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);max-width:560px;margin:0 auto;height:var(--nav)}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;max-width:560px;margin:0 auto;height:var(--nav)}
 .nb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--mute);letter-spacing:.01em}
 .nb .pill{display:grid;place-items:center;width:56px;height:30px;border-radius:16px;transition:background .2s}
 .tab[aria-selected=true]{color:var(--acc)}
@@ -259,7 +276,6 @@ summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-heigh
 <body>
 <header><div class="w hd"><span class="logo" aria-label="PRC Empreendimentos" role="img"><svg viewBox="17.8 15.4 106.7 91.1" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M56.49,106.21C56.00,106.05 55.78,105.88 55.64,105.55C55.46,105.10 55.43,72.61 55.61,71.95C55.94,70.76 57.26,70.35 63.65,69.45C70.46,68.50 75.41,69.63 78.43,72.84C80.00,74.50 80.94,76.43 81.64,79.44C82.07,81.26 82.07,86.78 81.65,88.66C80.28,94.70 76.92,97.90 71.00,98.76C69.74,98.95 69.33,98.90 68.99,98.54C68.75,98.29 68.75,98.25 68.72,96.07C68.67,93.01 68.70,92.95 70.23,92.44C71.78,91.93 72.47,91.41 73.25,90.15C74.05,88.88 74.30,87.37 74.30,83.90C74.30,79.80 73.83,78.17 72.20,76.66C70.95,75.51 69.25,75.21 65.55,75.50C64.03,75.62 63.61,75.75 63.26,76.23C63.05,76.51 63.05,76.56 63.00,91.03C62.95,106.48 62.97,105.84 62.47,106.12C62.21,106.27 56.93,106.35 56.49,106.21ZM88.39,98.89C87.94,98.82 87.63,98.64 87.48,98.37C87.31,98.08 87.23,73.19 87.40,72.52C87.55,71.92 87.93,71.37 88.39,71.12C90.03,70.20 94.12,69.38 98.30,69.14C100.44,69.02 100.50,69.10 100.50,72.27C100.50,75.51 100.44,75.60 98.17,75.66C96.13,75.71 95.44,75.90 95.13,76.51C95.03,76.70 95.00,79.15 95.00,87.40C95.00,95.65 94.97,98.10 94.87,98.29C94.57,98.87 94.49,98.89 91.49,98.92C89.97,98.94 88.57,98.92 88.39,98.89ZM114.45,98.76C109.85,97.99 106.23,94.99 104.95,90.90C104.15,88.32 104.17,88.50 104.12,84.62C104.07,80.60 104.12,80.12 104.71,78.01C106.17,72.80 109.93,69.78 115.66,69.19C117.97,68.95 122.52,69.37 123.62,69.92C124.26,70.24 124.30,70.40 124.30,73.00C124.30,75.32 124.30,75.32 123.99,75.62C123.65,75.97 123.99,75.96 120.61,75.70C117.93,75.49 115.33,75.72 114.45,76.25C113.51,76.80 112.47,78.16 112.14,79.27C111.31,82.00 111.49,87.65 112.47,89.60C113.79,92.21 115.52,92.76 121.09,92.35C124.51,92.09 124.32,91.93 124.28,95.30C124.24,98.26 124.23,98.28 121.84,98.66C120.45,98.87 115.54,98.94 114.45,98.76ZM19.76,74.00C19.34,73.87 18.93,73.43 18.85,73.04C18.70,72.22 17.84,73.12 39.24,51.70C61.80,29.12 59.85,31.22 59.85,29.55C59.85,28.45 59.56,27.78 58.72,26.95C57.74,25.96 57.73,25.96 54.10,25.90C50.57,25.84 50.48,25.83 50.08,25.10C49.61,24.24 50.16,23.23 52.30,21.09C54.81,18.57 57.24,17.29 60.85,16.60C67.08,15.40 72.97,18.46 75.16,24.03C76.01,26.19 75.94,25.11 75.97,35.89C76.01,46.82 76.04,46.35 75.22,48.60C74.47,50.67 73.67,51.93 72.06,53.58C70.26,55.43 68.35,56.59 65.96,57.29C64.60,57.69 64.23,57.75 61.62,57.94C60.29,58.03 59.07,58.99 58.28,60.55C57.64,61.82 57.13,62.12 56.24,61.75C55.84,61.58 55.59,61.11 55.67,60.65C55.91,59.16 56.83,57.66 58.10,56.67C59.07,55.91 60.44,55.45 62.05,55.36C64.05,55.25 65.21,54.99 66.65,54.33C69.93,52.82 72.34,49.93 73.23,46.43C73.55,45.15 73.55,45.15 73.55,36.30C73.55,27.45 73.55,27.45 73.23,26.26C72.25,22.64 69.08,19.65 65.58,19.04C62.81,18.55 59.39,19.21 56.92,20.71C55.79,21.39 54.74,22.16 54.66,22.36C54.40,23.05 54.66,23.22 56.03,23.26C57.25,23.30 57.36,23.32 58.55,23.80C60.32,24.51 61.61,25.91 62.16,27.75C62.88,30.15 62.41,37.05 61.19,41.95C60.76,43.67 59.72,46.87 59.35,47.60C59.23,47.85 59.07,48.22 59.00,48.43C58.74,49.25 57.14,52.39 56.36,53.60C52.45,59.73 48.73,63.56 43.10,67.26C40.95,68.67 37.30,70.58 35.95,71.00C35.73,71.07 35.20,71.28 34.76,71.46C34.33,71.65 33.49,71.94 32.89,72.11C32.29,72.27 31.64,72.48 31.45,72.56C31.06,72.72 26.64,73.62 25.35,73.80C24.65,73.89 20.97,74.11 20.30,74.09C20.16,74.09 19.92,74.04 19.76,74.00ZM26.74,71.00C28.28,70.77 28.77,70.67 29.40,70.45C29.65,70.36 30.40,70.16 31.08,70.00C31.75,69.84 32.41,69.65 32.53,69.58C32.65,69.52 33.27,69.28 33.90,69.04C41.71,66.18 48.86,60.46 53.36,53.48C54.58,51.59 54.90,51.03 55.80,49.22C57.73,45.37 58.71,42.20 59.60,36.92C59.74,36.05 59.42,35.62 58.85,35.92C58.70,36.00 50.84,43.80 41.39,53.26C23.55,71.10 23.94,70.70 24.32,71.08C24.49,71.25 25.19,71.23 26.74,71.00Z"/></svg></span><div class="tt"><b>Monitoramento</b><span>Técnico de obras</span></div><button class="sync" id="sync" type="button" data-s="busy" hidden aria-live="polite"><i></i><span>Sincronizando…</span></button><button class="hbtn" id="cadB" type="button" aria-label="Cadastros de obras e responsáveis" title="Cadastros"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 14.3a5 5 0 0 1 3 4.7"/></svg></button></div></header>
 <section id="start" class="w start" hidden>
-  <div class="dash" id="dash" hidden></div>
  <div class="hero"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="m9 14 2 2 4-4"/></svg></span><div><h1>Nova visita</h1><p class="lead">Preencha os dados e inicie. Tudo é salvo automaticamente.</p></div></div>
  <div class="fcard">
  <label class="fl" for="s-obra">Obra</label><div class="cb"><input type="text" id="s-obra" placeholder="Escolha ou digite a obra"></div>
@@ -282,13 +298,20 @@ summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-heigh
  <div id="line" class="line" hidden></div>
  <div id="list"></div>
 </main>
+</div>
+
+<section id="mon" class="w mon" hidden>
+  <div class="hero"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><div><h1>Monitorias em andamento</h1><p class="lead">Visitas abertas por toda a equipe, atualizadas a cada sincronização.</p></div></div>
+  <div id="monBody"></div>
+</section>
 <nav class="bnav"><div class="tabs" role="tablist">
+ <button class="nb" id="visB" type="button"><span class="pill"><svg class="i" viewBox="0 0 24 24"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="m9 14 2 2 4-4"/></svg></span>Visita</button>
  <button class="nb tab" role="tab" data-v="E" type="button"><span class="pill"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg></span>Escritório</button>
  <button class="nb tab" role="tab" data-v="C" type="button"><span class="pill"><svg class="i" viewBox="0 0 24 24"><path d="M2 18h20M4 18v-2a8 8 0 0 1 16 0v2"/><path d="M10 8V5h4v3"/></svg></span>Campo</button>
  <button class="nb tab" role="tab" data-v="S" type="button"><span class="pill"><svg class="i" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4Z"/></svg></span>Serviços</button>
  <button class="nb" id="openP" type="button"><span class="pill"><svg class="i" viewBox="0 0 24 24"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M8 11h8M8 15h5"/></svg></span>Registros<i id="cnt">0</i></button>
+ <button class="nb" id="monB" type="button"><span class="pill"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>Monitorias<i id="mcnt"></i></button>
 </div></nav>
-</div>
 
 <div class="scrim" id="scrim" hidden></div>
 <aside class="pan" id="pan" hidden aria-label="Registros da visita">
@@ -743,7 +766,6 @@ if(!Array.isArray(ST.hist))ST.hist=[];
 fixCls(ST.recs);ST.hist.forEach(h=>fixCls(h&&h.recs));
 let PM='cur';
 if(ST.started===undefined)ST.started=!!(ST.recs.length||ST.visit.obra);
-if(ST.visit.obra||ST.recs.length||ST.hist.some(h=>!h.closed))ST.started=false; /* abre no painel inicial */
 const nid=()=>'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 if(!ST.visit.vid&&(ST.recs.length||ST.visit.obra))ST.visit.vid=nid();
 ST.hist.forEach(h=>{if(!h.visit.vid)h.visit.vid=h.id});
@@ -834,20 +856,34 @@ function hist(){
 const hasCur=()=>ST.recs.length||ST.visit.obra;
 function archive(keepOpen){if(!ST.visit.vid)ST.visit.vid=nid();ST.hist=ST.hist.filter(h=>h.visit.vid!==ST.visit.vid);ST.hist.push({id:ST.visit.vid,visit:{...ST.visit,mt:Date.now()},recs:ST.recs,closed:keepOpen?null:Date.now()});ST.visit={obra:'',data:'',resp:'',acomp:''};ST.recs=[];ST.started=false}
 function syncVisit(){const v=ST.visit;$('vsum').innerHTML=`<b>${esc(v.obra||'Obra não informada')}</b><span>${fmtD(v.data)}${v.resp?' · '+esc(v.resp):''}</span><u>Editar</u>`;screen()}
-function screen(){const was=$('start').hidden;$('s-go').textContent=ST.recs.length?'Continuar visita':'Iniciar visita';document.querySelector('#start h1').textContent=ST.recs.length?'Dados da visita':'Nova visita';$('start').hidden=!!ST.started;$('app').hidden=!ST.started;$('openP').hidden=!ST.started;
+let MON=false,MSORT='rec';
+function screen(){const was=$('start').hidden;$('s-go').textContent=ST.recs.length?'Continuar visita':'Iniciar visita';document.querySelector('#start h1').textContent=ST.recs.length?'Dados da visita':'Nova visita';$('start').hidden=!!ST.started||MON;$('app').hidden=!ST.started||MON;$('mon').hidden=!MON;$('openP').hidden=!ST.started;document.querySelectorAll('.tab').forEach(t=>t.hidden=!ST.started);$('visB').hidden=!!ST.started;document.body.classList.toggle('vmon',MON);
+ $('monB').toggleAttribute('aria-current',MON);if(MON)$('monB').setAttribute('aria-current','page');$('visB').toggleAttribute('aria-current',!MON);if(!MON)$('visB').setAttribute('aria-current','page');dash();
  if(!ST.started){const v=ST.visit;if(was){$('s-obra').value=v.obra||'';$('s-data').value=v.data||new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);$('s-resp').value=v.resp||ST.lastResp||(ST.hist.length?ST.hist[ST.hist.length-1].visit.resp||'':'');$('s-acomp').value=v.acomp||'';}
   const all=[ST.visit,...ST.hist.map(h=>h.visit)];$('obras').innerHTML=[...new Set(all.map(x=>x.obra).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');$('resps2').innerHTML=[...new Set(all.map(x=>x.resp).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
-  $('s-hist').textContent=ST.hist.length?`Visitas anteriores (${ST.hist.length})`:'';$('s-hist').hidden=!ST.hist.length;dash()}}
+  $('s-hist').textContent=ST.hist.length?`Visitas anteriores (${ST.hist.length})`:'';$('s-hist').hidden=!ST.hist.length}}
 /* painel inicial: monitorias em andamento (a deste aparelho e as abertas por outros, recebidas na sincronização) */
 const updAt=o=>Math.max(o.visit.mt||0,...o.recs.map(r=>r.ts||0));
 function ongoing(){const a=[];if(ST.visit.vid&&hasCur())a.push({cur:true,id:ST.visit.vid,visit:ST.visit,recs:ST.recs});
  ST.hist.forEach(h=>{if(!h.closed)a.push({cur:false,id:h.id,visit:h.visit,recs:h.recs})});return a.sort((x,y)=>updAt(y)-updAt(x))}
-const SHORT={des:['desvio','desvios'],mel:['melhoria','melhorias'],pos:['positivo','positivos'],na:['N.A.','N.A.']};
+const SHORT={des:['desvio','desvios'],mel:['melhoria','melhorias'],pos:['positivo','positivos'],na:['N.A.','N.A.']},KORD=['des','mel','pos','na'];
 const icRep='<svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>';
-function dash(){const a=ongoing(),d=$('dash');d.hidden=!a.length;if(!a.length){d.innerHTML='';return}
- d.innerHTML=`<h2>Monitorias em andamento (${a.length})</h2>`+a.map(o=>{const v=o.visit,n=o.recs.length,fw=o.recs.filter(r=>r.follow).length,t=updAt(o),ob=v.obra||'Obra não informada';
-  const st=n?['des','mel','pos','na'].map(k=>{const c=o.recs.filter(r=>r.cls===k).length;return c?`<span title="${esc(CN[k])}"><i class="dot c-${k}"></i>${c} ${SHORT[k][c>1?1:0]}</span>`:''}).join(''):'<span>Nenhum registro ainda</span>';
-  return `<div class="mc"><div class="mi"><b>${esc(ob)}${o.cur?'<span class="tag">aberta aqui</span>':''}</b><small>${fmtD(v.data)}${v.resp?' · '+esc(v.resp):''} · ${n} registro${n!==1?'s':''}${fw?` · ${fw} requer${fw>1?'em':''} acompanhamento`:''}</small><div class="st">${st}</div>${t?`<small>Atualizada em ${new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small>`:''}<button type="button" class="lnk go" data-dgo="${esc(o.id)}">${o.cur?'Continuar visita':'Abrir visita'}</button></div><button type="button" class="rep" data-drep="${esc(o.id)}" title="Abrir relatório (PDF)" aria-label="Relatório PDF da visita: ${esc(ob)}">${icRep}PDF</button></div>`}).join('')}
+const nCls=(recs,k)=>recs.filter(r=>r.cls===k).length;
+const sbar=(recs,sm)=>{const n=recs.length;return `<div class="sbar${sm?' sm':''}" role="img" aria-label="${KORD.map(k=>`${nCls(recs,k)} ${esc(CN[k])}`).join(', ')}">${n?KORD.map(k=>{const c=nCls(recs,k);return c?`<i class="c-${k}" style="flex:${c}" title="${esc(CN[k])}: ${c} (${Math.round(c*100/n)}%)"></i>`:''}).join(''):''}</div>`};
+/* tela de monitorias: dashboard das visitas em andamento */
+function dash(){const a=ongoing(),el=$('monBody');$('mcnt').textContent=a.length||'';if(!MON)return;
+ if(!a.length){el.innerHTML='<p class="sum" style="margin-top:8px">Nenhuma monitoria em andamento. As visitas iniciadas neste ou em outros aparelhos aparecem aqui até serem encerradas.</p>';return}
+ const all=a.flatMap(o=>o.recs),fw=all.filter(r=>r.follow).length,n=all.length,pct=c=>n?Math.round(c*100/n)+'%':'0%';
+ let h=`<div class="kpis"><div class="kpi"><b>${a.length}</b><span>monitoria${a.length>1?'s':''} em andamento</span></div><div class="kpi"><b>${n}</b><span>registro${n!==1?'s':''}</span></div><div class="kpi"><b>${nCls(all,'des')}</b><span><i class="dot c-des"></i>desvio${nCls(all,'des')!==1?'s':''} identificado${nCls(all,'des')!==1?'s':''}</span></div><div class="kpi"><b>${fw}</b><span>requer${fw!==1?'em':''} acompanhamento</span></div></div>`;
+ h+=`<h2>Registros por classificação</h2><div class="dcard">${sbar(all)}<div class="lgd">${KORD.map(k=>`<span><i class="dot c-${k}"></i>${esc(CN[k])}<em>${nCls(all,k)} · ${pct(nCls(all,k))}</em></span>`).join('')}</div></div>`;
+ const at=a.flatMap(o=>o.recs.filter(r=>r.cls==='des'&&r.follow).map(r=>({r,o}))).sort((x,y)=>(y.r.ts||0)-(x.r.ts||0));
+ if(at.length)h+=`<h2>Desvios que requerem acompanhamento (${at.length})</h2><div class="dcard"><ul class="att">${at.slice(0,8).map(({r,o})=>`<li>${esc(label(r.item))}${r.desc?` — ${esc(r.desc)}`:''}<small>${esc(o.visit.obra||'Obra não informada')}${r.loc?' · '+esc(r.loc):''}${r.resp?' · '+esc(r.resp):''}</small></li>`).join('')}</ul>${at.length>8?`<p class="sum" style="margin:8px 0 0">E mais ${at.length-8}. Veja todos no relatório de cada obra.</p>`:''}</div>`;
+ const b=[...a].sort(MSORT==='des'?(x,y)=>nCls(y.recs,'des')-nCls(x.recs,'des')||updAt(y)-updAt(x):(x,y)=>updAt(y)-updAt(x));
+ h+=`<div class="mhd"><h2>Por obra</h2><div class="seg" id="msort"><button type="button" class="vg" data-ms="rec" aria-pressed="${MSORT==='rec'}">Recentes</button><button type="button" class="vg" data-ms="des" aria-pressed="${MSORT==='des'}">Mais desvios</button></div></div>`;
+ h+=b.map(o=>{const v=o.visit,m=o.recs.length,f=o.recs.filter(r=>r.follow).length,t=updAt(o),ob=v.obra||'Obra não informada';
+  const st=m?KORD.map(k=>{const c=nCls(o.recs,k);return c?`<span><i class="dot c-${k}"></i>${c} ${SHORT[k][c>1?1:0]}</span>`:''}).join(''):'<span>Nenhum registro ainda</span>';
+  return `<div class="mc"><div class="mi"><b>${esc(ob)}${o.cur?'<span class="tag">aberta aqui</span>':''}</b><small>${fmtD(v.data)}${v.resp?' · '+esc(v.resp):''} · ${m} registro${m!==1?'s':''}${f?` · ${f} requer${f>1?'em':''} acompanhamento`:''}</small>${m?sbar(o.recs,1):''}<div class="st">${st}</div>${t?`<small>Atualizada em ${new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small>`:''}<button type="button" class="lnk go" data-dgo="${esc(o.id)}">${o.cur?'Continuar visita':'Abrir visita'}</button></div><button type="button" class="rep" data-drep="${esc(o.id)}" title="Abrir relatório (PDF)" aria-label="Relatório PDF da visita: ${esc(ob)}">${icRep}PDF</button></div>`}).join('');
+ el.innerHTML=h}
 async function copyText(r,msg){try{await navigator.clipboard.writeText(r);toast(msg)}catch(e){const ta=document.createElement('textarea');ta.value=r;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg)}catch(x){toast('Não foi possível copiar.')}ta.remove()}}
 const showP=s=>{$('pan').hidden=!s;$('scrim').hidden=!s;if(s){PM='cur';panel()}};
 function report(o){
@@ -893,7 +929,7 @@ $('f-del').addEventListener('click',()=>ask('Excluir este registro?','Esta açã
 /* eventos */
 document.addEventListener('click',e=>{const t=e.target;let b;
  if(b=t.closest('[data-sb]')){V=SB=b.dataset.sb;openIt=null;$('q').value='';render();return}
- if(b=t.closest('.tab')){V=b.dataset.v==='S'?SB:b.dataset.v;openIt=null;$('q').value='';render();scrollTo({top:0});return}
+ if(b=t.closest('.tab')){if(MON){MON=false;screen()}V=b.dataset.v==='S'?SB:b.dataset.v;openIt=null;$('q').value='';render();scrollTo({top:0});return}
  if(b=t.closest('[data-sec]')){const k=b.dataset.sec;open[k]=!(open[k]||$('q').value.trim());if(!open[k])delete open[k];render();return}
  if(b=t.closest('[data-it]')){openIt=openIt===b.dataset.it?null:b.dataset.it;render();return}
  if(b=t.closest('[data-vg]')){vg=b.dataset.vg;$('q').value='';render();return}
@@ -1026,9 +1062,12 @@ $('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-hcopy],[
 function openHist(id){const h0=ST.hist.find(x=>x.id===id);if(!h0)return;
  const go=()=>{const h=ST.hist.find(x=>x.id===id);if(!h)return;ST.hist=ST.hist.filter(x=>x!==h);if(hasCur())archive(true);ST.visit={...h.visit,mt:Date.now()};ST.recs=h.recs;ST.started=true;save();syncVisit();PM='cur';panel();render();scrollTo({top:0});toast(h.closed?'Visita reaberta.':'Visita aberta.')};
  if(hasCur())ask(h0.closed?'Reabrir esta visita?':'Abrir esta visita?','A visita atual continua em andamento e fica no painel inicial.',go);else go()}
-$('dash').addEventListener('click',e=>{const b=e.target.closest('[data-drep],[data-dgo]');if(!b)return;const id=b.dataset.drep||b.dataset.dgo,o=ongoing().find(x=>x.id===id);if(!o)return;
+$('monB').addEventListener('click',()=>{MON=true;screen();scrollTo({top:0});if(Date.now()-syLast>60000)qSync(300)});
+$('visB').addEventListener('click',()=>{MON=false;screen();scrollTo({top:0})});
+$('monBody').addEventListener('click',e=>{const s0=e.target.closest('[data-ms]');if(s0){MSORT=s0.dataset.ms;dash();return}
+ const b=e.target.closest('[data-drep],[data-dgo]');if(!b)return;const id=b.dataset.drep||b.dataset.dgo,o=ongoing().find(x=>x.id===id);if(!o)return;
  if(b.dataset.drep){pdf(o.cur?ST:o);return}
- if(o.cur){ST.started=true;save();V='E';openIt=null;syncVisit();render();scrollTo({top:0});return}
+ MON=false;if(o.cur){ST.started=true;save();syncVisit();render();scrollTo({top:0});return}
  openHist(id)});
 $('copy').addEventListener('click',()=>copyText(report(),'Consolidação copiada.'));
 $('pdfB').addEventListener('click',()=>pdf());
