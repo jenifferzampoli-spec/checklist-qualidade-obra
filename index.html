@@ -58,6 +58,32 @@ header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;paddin
 .hd .tt span{font-size:12.5px;opacity:.72}
 /* tela inicial */
 .start{padding-block:24px 48px;max-width:560px}
+.mon{padding-block:24px calc(var(--nav) + var(--sab) + 32px);max-width:720px}
+.mon h2{font-size:12.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin:26px 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.mon h1{font-size:24px;font-weight:600;margin:0;line-height:1.15}.mon .lead{color:var(--mute);margin:2px 0 0;font-size:14.5px;line-height:1.4}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:28px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px;margin-top:4px;line-height:1.25}
+.mc{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px 14px;margin-bottom:10px}
+.mc .mi{flex:1;min-width:0}.mc b{display:block;font-size:15.5px;line-height:1.3}.mc small{display:block;color:var(--mute);font-size:13px;margin-top:2px;line-height:1.35}
+.mc .tag{display:inline-block;vertical-align:2px;font-size:11px;font-weight:600;background:var(--accbg);color:var(--acc);border-radius:6px;padding:1px 6px;margin-left:6px}
+.mc .go{margin-top:6px;min-height:32px;padding:0;font-size:13.5px}
+.mc .rep{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:56px;height:56px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--acc);font-size:10.5px;font-weight:600;cursor:pointer}
+.mc .rep svg{width:24px;height:24px}
+.sbar{display:flex;gap:2px;height:12px;border-radius:4px;overflow:hidden;background:var(--soft)}.sbar i{display:block;min-width:4px}.sbar.sm{height:8px;margin-top:10px}
+.mc .st{display:flex;gap:6px 12px;flex-wrap:wrap;margin-top:8px;font-size:13px}.mc .st span{display:inline-flex;align-items:center;gap:5px}
+.rkc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 14px;margin:0;list-style:none}
+.rkc li{display:grid;grid-template-columns:28px 1fr auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.rkc li:first-child{border-top:0}
+.rkc .p{grid-row:span 3;font-weight:700;font-size:14px;color:var(--acc);font-variant-numeric:tabular-nums}
+.rkc b{font-size:14.5px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkc .t{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rkc .bw{grid-column:2/4;display:flex;gap:2px;height:8px;margin:4px 0 2px}.rkc .bw i{display:block;border-radius:2px}
+.rkc .lg{grid-column:2/4;display:flex;gap:14px}.rkc .lg small{color:var(--mute);font-size:12.5px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.start{padding-bottom:calc(var(--nav) + var(--sab) + 32px)}
+.nb[aria-current=page]{color:var(--acc)}.nb[aria-current=page] .pill{background:var(--accbg)}
+.vmon .tab[aria-selected=true]{color:var(--mute)}.vmon .tab[aria-selected=true] .pill{background:none}
+.nb #mcnt{position:absolute;top:5px;left:calc(50% + 6px);font-style:normal;background:var(--acc);color:var(--card);border-radius:10px;padding:0 6px;font-size:11px;line-height:18px;min-width:18px;text-align:center;border:2px solid var(--card)}.nb #mcnt:empty{display:none}
 .hero{display:flex;align-items:center;gap:14px;margin:4px 0 18px}
 .hero .ic{width:52px;height:52px;border-radius:16px;background:var(--accbg);color:var(--acc);display:grid;place-items:center}
 .hero .ic svg{width:28px;height:28px}
@@ -113,7 +139,7 @@ main{padding-block:4px calc(var(--nav) + var(--sab) + 32px)}
 .intro{color:var(--mute);font-size:15px;margin:0 0 14px}
 /* navegação inferior */
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-top:1px solid var(--line);padding-bottom:var(--sab)}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);max-width:560px;margin:0 auto;height:var(--nav)}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;max-width:560px;margin:0 auto;height:var(--nav)}
 .nb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--mute);letter-spacing:.01em}
 .nb .pill{display:grid;place-items:center;width:56px;height:30px;border-radius:16px;transition:background .2s}
 .tab[aria-selected=true]{color:var(--acc)}
@@ -190,7 +216,7 @@ button.rc:active{transform:scale(.99)}
 .rc b{display:block;font-weight:600;font-size:15px;line-height:1.35}
 .rc small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
 .rc p{margin:5px 0 0;font-size:14px}
-.rc img{max-width:140px;border-radius:10px;margin-top:8px;display:block}
+.rph{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rph img{width:96px;height:96px;object-fit:cover;border-radius:10px;display:block}
 .rc .lnk{min-height:36px;padding:0 12px;border-radius:10px;background:var(--soft);font-size:13.5px}
 .rc .lnk.d{background:var(--desbg)}
 .btn{border:1px solid var(--line);border-radius:12px;padding:0 16px;min-height:46px;font-weight:600;font-size:15px;background:var(--card)}
@@ -219,7 +245,7 @@ dialog::backdrop{background:rgba(10,20,40,.45)}
 .co[aria-pressed=true]{border-color:var(--acc);background:var(--accbg);font-weight:600}
 .phr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .phr .btn{background:var(--soft);border:1px dashed var(--line);gap:8px}
-.phr img{max-height:80px;border-radius:10px}
+.phs{display:flex;flex-wrap:wrap;gap:10px}.phs:empty{display:none}.phs figure{position:relative;margin:0}.phs img{height:80px;max-width:120px;object-fit:cover;border-radius:10px;display:block}.phs .phx{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;border:0;background:#9a3a2f;color:#fff;font-size:16px;line-height:24px;padding:0;cursor:pointer}
 details{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}
 summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-height:40px;display:flex;align-items:center}
 .ck{display:flex;align-items:center;gap:10px;font-size:15px;margin-top:12px;min-height:40px}
@@ -273,13 +299,20 @@ summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-heigh
  <div id="line" class="line" hidden></div>
  <div id="list"></div>
 </main>
+</div>
+
+<section id="mon" class="w mon" hidden>
+  <div class="hero"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><div><h1>Monitorias em andamento</h1><p class="lead">Visitas abertas por toda a equipe, atualizadas a cada sincronização.</p></div></div>
+  <div id="monBody"></div>
+</section>
 <nav class="bnav"><div class="tabs" role="tablist">
+ <button class="nb" id="visB" type="button"><span class="pill"><svg class="i" viewBox="0 0 24 24"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="m9 14 2 2 4-4"/></svg></span>Visita</button>
  <button class="nb tab" role="tab" data-v="E" type="button"><span class="pill"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg></span>Escritório</button>
  <button class="nb tab" role="tab" data-v="C" type="button"><span class="pill"><svg class="i" viewBox="0 0 24 24"><path d="M2 18h20M4 18v-2a8 8 0 0 1 16 0v2"/><path d="M10 8V5h4v3"/></svg></span>Campo</button>
  <button class="nb tab" role="tab" data-v="S" type="button"><span class="pill"><svg class="i" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4Z"/></svg></span>Serviços</button>
- <button class="nb" id="openP" type="button"><span class="pill"><svg class="i" viewBox="0 0 24 24"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M8 11h8M8 15h5"/></svg></span>Registros<i id="cnt">0</i></button>
+ <button class="nb" id="openP" type="button"><span class="pill"><svg class="i" viewBox="0 0 24 24"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M8 11h8M8 15h5"/></svg></span>Esse registro<i id="cnt">0</i></button>
+ <button class="nb" id="monB" type="button"><span class="pill"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>Monitorias<i id="mcnt"></i></button>
 </div></nav>
-</div>
 
 <div class="scrim" id="scrim" hidden></div>
 <aside class="pan" id="pan" hidden aria-label="Registros da visita">
@@ -305,8 +338,8 @@ summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-heigh
   <label class="fl" for="f-desc">Situação observada</label><textarea id="f-desc"></textarea>
   <label class="fl" for="f-loc">Local</label><input type="text" id="f-loc" list="locs" placeholder="Pavimento, ambiente ou frente">
   <label class="fl" for="f-rec">Orientação técnica (opcional)</label><textarea id="f-rec"></textarea>
-  <span class="fl">Foto (opcional)</span>
-  <div class="phr"><label class="btn" for="f-ph" style="display:inline-flex;align-items:center;cursor:pointer"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></svg>Adicionar foto<input type="file" id="f-ph" accept="image/*" hidden></label><img id="f-img" alt="" hidden><button class="lnk d" id="f-phx" type="button" hidden>Remover</button></div>
+  <span class="fl">Fotos (opcional)</span>
+  <div class="phr"><label class="btn" for="f-ph" style="display:inline-flex;align-items:center;cursor:pointer"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></svg>Adicionar fotos<input type="file" id="f-ph" accept="image/*" multiple hidden></label><div class="phs" id="f-phs"></div></div>
   <details id="f-more"><summary>Mais informações</summary>
    <label class="fl" for="f-resp">Responsável / equipe</label><input type="text" id="f-resp" list="resps">
    <label class="ck"><input type="checkbox" id="f-fw">Requer acompanhamento</label>
@@ -738,6 +771,10 @@ const nid=()=>'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 if(!ST.visit.vid&&(ST.recs.length||ST.visit.obra))ST.visit.vid=nid();
 ST.hist.forEach(h=>{if(!h.visit.vid)h.visit.vid=h.id});
 const save=()=>{try{LS?.setItem(KEY,JSON.stringify(ST));qSync();return true}catch(e){toast('Sem espaço no navegador: remova algumas fotos.');return false}};
+const MAXPH=10,isData=u=>String(u).startsWith('data:');
+/* fotos de um registro: lista em r.photos (r.photo = 1ª foto, mantido para versões antigas e para o banco) */
+const phs=r=>Array.isArray(r?.photos)?r.photos.filter(Boolean):(r?.photo?[r.photo]:[]);
+const setPhs=(r,a)=>{r.photos=a;r.photo=a[0]||null};
 const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,2400)};
 const chev='<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 3 5 5-5 5"/></svg>';
 /* numeração sequencial das seções e itens visíveis */
@@ -806,7 +843,7 @@ function panel(){
  if(PM==='hist'){hist();return}
  const c={};CLS.forEach(([k])=>c[k]=ST.recs.filter(r=>r.cls===k));
  let h=ST.recs.length?`<p class="sum">${ST.recs.length} registro${ST.recs.length>1?'s':''} · ${CLS.filter(([k])=>c[k].length).map(([k,l])=>`${c[k].length} ${l.toLowerCase()}`).join(' · ')}</p>`:'<p class="sum">Nenhum registro ainda. Abra um item e toque em “Registrar observação”.</p>';
- CLS.forEach(([k,l])=>{if(!c[k].length)return;h+=`<div class="gh"><i class="dot c-${k}"></i>${l}</div>`+c[k].map(r=>`<button type="button" class="rc" data-edit="${r.id}"><b>${esc(label(r.item))}</b><small>${esc(where(r.item))}${r.follow?' · requer acompanhamento':''}</small>${r.desc?`<p>${esc(r.desc)}</p>`:''}${r.loc?`<p><span style="color:var(--mute)">Local:</span> ${esc(r.loc)}</p>`:''}${r.rec?`<p><span style="color:var(--mute)">Orientação:</span> ${esc(r.rec)}</p>`:''}${r.resp?`<p><span style="color:var(--mute)">Responsável:</span> ${esc(r.resp)}</p>`:''}${r.photo?`<img src="${r.photo}" alt="Foto do registro">`:''}</button>`).join('')});
+ CLS.forEach(([k,l])=>{if(!c[k].length)return;h+=`<div class="gh"><i class="dot c-${k}"></i>${l}</div>`+c[k].map(r=>`<button type="button" class="rc" data-edit="${r.id}"><b>${esc(label(r.item))}</b><small>${esc(where(r.item))}${r.follow?' · requer acompanhamento':''}</small>${r.desc?`<p>${esc(r.desc)}</p>`:''}${r.loc?`<p><span style="color:var(--mute)">Local:</span> ${esc(r.loc)}</p>`:''}${r.rec?`<p><span style="color:var(--mute)">Orientação:</span> ${esc(r.rec)}</p>`:''}${r.resp?`<p><span style="color:var(--mute)">Responsável:</span> ${esc(r.resp)}</p>`:''}${phs(r).length?`<div class="rph">${phs(r).map((u,i)=>`<img src="${esc(u)}" alt="Foto ${i+1} do registro" loading="lazy">`).join('')}</div>`:''}</button>`).join('')});
  $('pbody').innerHTML=h;$('cnt').textContent=ST.recs.length||'';
 }
 const fmtD=d=>d?d.split('-').reverse().join('/'):'sem data';
@@ -818,12 +855,38 @@ function hist(){
  $('pbody').innerHTML=info+flt+(ST.hist.length?ST.hist.filter(h=>!HF||ON(h)===HF).sort((a,b)=>(b.closed||b.visit.mt||0)-(a.closed||a.visit.mt||0)).map(h=>`<div class="rc" style="cursor:default"><b>${esc(h.visit.obra||'Obra não informada')}</b><small>${fmtD(h.visit.data)} · ${h.recs.length} registro${h.recs.length!==1?'s':''} · ${h.closed?'encerrada em '+new Date(h.closed).toLocaleDateString('pt-BR'):'em andamento'}</small><div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:4px"><button type="button" class="lnk" data-hpdf="${h.id}">PDF</button><button type="button" class="lnk" data-hcopy="${h.id}">Copiar</button><button type="button" class="lnk" data-hopen="${h.id}">${h.closed?'Reabrir':'Abrir'}</button><button type="button" class="lnk d" data-hdel="${h.id}">Excluir</button></div></div>`).join(''):'<p class="sum">Nenhuma outra visita ainda. Ao tocar em “Encerrar visita”, ela fica salva aqui.</p>');
 }
 const hasCur=()=>ST.recs.length||ST.visit.obra;
-function archive(){if(!ST.visit.vid)ST.visit.vid=nid();ST.hist=ST.hist.filter(h=>h.visit.vid!==ST.visit.vid);ST.hist.push({id:ST.visit.vid,visit:{...ST.visit,mt:Date.now()},recs:ST.recs,closed:Date.now()});ST.visit={obra:'',data:'',resp:'',acomp:''};ST.recs=[];ST.started=false}
+function archive(keepOpen){if(!ST.visit.vid)ST.visit.vid=nid();ST.hist=ST.hist.filter(h=>h.visit.vid!==ST.visit.vid);ST.hist.push({id:ST.visit.vid,visit:{...ST.visit,mt:Date.now()},recs:ST.recs,closed:keepOpen?null:Date.now()});ST.visit={obra:'',data:'',resp:'',acomp:''};ST.recs=[];ST.started=false}
 function syncVisit(){const v=ST.visit;$('vsum').innerHTML=`<b>${esc(v.obra||'Obra não informada')}</b><span>${fmtD(v.data)}${v.resp?' · '+esc(v.resp):''}</span><u>Editar</u>`;screen()}
-function screen(){const was=$('start').hidden;$('s-go').textContent=ST.recs.length?'Continuar visita':'Iniciar visita';document.querySelector('#start h1').textContent=ST.recs.length?'Dados da visita':'Nova visita';$('start').hidden=!!ST.started;$('app').hidden=!ST.started;$('openP').hidden=!ST.started;
+let MON=false;
+function screen(){const was=$('start').hidden;$('s-go').textContent=ST.recs.length?'Continuar visita':'Iniciar visita';document.querySelector('#start h1').textContent=ST.recs.length?'Dados da visita':'Nova visita';$('start').hidden=!!ST.started||MON;$('app').hidden=!ST.started||MON;$('mon').hidden=!MON;$('openP').hidden=!ST.started;document.querySelectorAll('.tab').forEach(t=>t.hidden=!ST.started);$('visB').hidden=!!ST.started;document.body.classList.toggle('vmon',MON);
+ $('monB').toggleAttribute('aria-current',MON);if(MON)$('monB').setAttribute('aria-current','page');$('visB').toggleAttribute('aria-current',!MON);if(!MON)$('visB').setAttribute('aria-current','page');dash();
  if(!ST.started){const v=ST.visit;if(was){$('s-obra').value=v.obra||'';$('s-data').value=v.data||new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);$('s-resp').value=v.resp||ST.lastResp||(ST.hist.length?ST.hist[ST.hist.length-1].visit.resp||'':'');$('s-acomp').value=v.acomp||'';}
   const all=[ST.visit,...ST.hist.map(h=>h.visit)];$('obras').innerHTML=[...new Set(all.map(x=>x.obra).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');$('resps2').innerHTML=[...new Set(all.map(x=>x.resp).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
   $('s-hist').textContent=ST.hist.length?`Visitas anteriores (${ST.hist.length})`:'';$('s-hist').hidden=!ST.hist.length}}
+/* painel inicial: monitorias em andamento (a deste aparelho e as abertas por outros, recebidas na sincronização) */
+const updAt=o=>Math.max(o.visit.mt||0,...o.recs.map(r=>r.ts||0));
+function ongoing(){const a=[];if(ST.visit.vid&&hasCur())a.push({cur:true,id:ST.visit.vid,visit:ST.visit,recs:ST.recs});
+ ST.hist.forEach(h=>{if(!h.closed)a.push({cur:false,id:h.id,visit:h.visit,recs:h.recs})});return a.sort((x,y)=>updAt(y)-updAt(x))}
+const icRep='<svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>';
+const SHORT={des:['desvio','desvios'],mel:['melhoria','melhorias'],pos:['positivo','positivos'],na:['N.A.','N.A.']},KORD=['des','mel','pos','na'];
+const nCls=(recs,k)=>recs.filter(r=>r.cls===k).length;
+const sbar=(recs,sm)=>{const n=recs.length;return `<div class="sbar${sm?' sm':''}" role="img" aria-label="${KORD.map(k=>`${nCls(recs,k)} ${esc(CN[k])}`).join(', ')}">${n?KORD.map(k=>{const c=nCls(recs,k);return c?`<i class="c-${k}" style="flex:${c}" title="${esc(CN[k])}: ${c} (${Math.round(c*100/n)}%)"></i>`:''}).join(''):''}</div>`};
+/* tela de monitorias: totais, ranking das obras com mais desvios + melhorias e cartões das visitas em andamento */
+function dash(){const a=ongoing(),el=$('monBody');$('mcnt').textContent=a.length||'';if(!MON)return;
+ const fin=ST.hist.filter(h=>h.closed).length;
+ let h=`<div class="kpis"><div class="kpi"><b>${a.length}</b><span>monitoria${a.length!==1?'s':''} em andamento</span></div><div class="kpi"><b>${fin}</b><span>monitoria${fin!==1?'s':''} finalizada${fin!==1?'s':''}</span></div></div>`;
+ if(!a.length){el.innerHTML=h+'<p class="sum" style="margin-top:16px">Nenhuma monitoria em andamento. As visitas iniciadas neste ou em outros aparelhos aparecem aqui até serem encerradas.</p>';return}
+ /* ranking por obra (soma das visitas em andamento da mesma obra) */
+ const ob={};a.forEach(o=>{const k=o.visit.obra||'Obra não informada',x=ob[k]=ob[k]||{nm:k,des:0,mel:0};x.des+=nCls(o.recs,'des');x.mel+=nCls(o.recs,'mel')});
+ const rk=Object.values(ob).filter(x=>x.des+x.mel).sort((x,y)=>(y.des+y.mel)-(x.des+x.mel)||y.des-x.des||x.nm.localeCompare(y.nm,'pt-BR')).slice(0,5);
+ if(rk.length){const mx=rk[0].des+rk[0].mel;
+  h+=`<h2>Obras com mais desvios e melhorias</h2><ol class="rkc">${rk.map((x,i)=>{const t=x.des+x.mel,pos=rk.findIndex(y=>y.des+y.mel===t)+1;
+   return `<li><span class="p">${pos}º</span><b>${esc(x.nm)}</b><span class="t">${t}</span><div class="bw" role="img" aria-label="${x.des} desvios e ${x.mel} melhorias">${x.des?`<i class="c-des" style="width:${x.des*100/mx}%" title="Desvios: ${x.des}"></i>`:''}${x.mel?`<i class="c-mel" style="width:${x.mel*100/mx}%" title="Melhorias: ${x.mel}"></i>`:''}</div><div class="lg"><small><i class="dot c-des"></i>${x.des} ${SHORT.des[x.des!==1?1:0]}</small><small><i class="dot c-mel"></i>${x.mel} ${SHORT.mel[x.mel!==1?1:0]}</small></div></li>`}).join('')}</ol>`}
+ /* cartões das visitas em andamento */
+ h+=`<h2>Visitas em andamento</h2>`+[...a].sort((x,y)=>updAt(y)-updAt(x)).map(o=>{const v=o.visit,m=o.recs.length,f=o.recs.filter(r=>r.follow).length,t=updAt(o),nm=v.obra||'Obra não informada';
+  const st=m?KORD.map(k=>{const c=nCls(o.recs,k);return c?`<span><i class="dot c-${k}"></i>${c} ${SHORT[k][c>1?1:0]}</span>`:''}).join(''):'<span>Nenhum registro ainda</span>';
+  return `<div class="mc"><div class="mi"><b>${esc(nm)}${o.cur?'<span class="tag">aberta aqui</span>':''}</b><small>${fmtD(v.data)}${v.resp?' · '+esc(v.resp):''} · ${m} registro${m!==1?'s':''}${f?` · ${f} requer${f>1?'em':''} acompanhamento`:''}</small>${m?sbar(o.recs,1):''}<div class="st">${st}</div>${t?`<small>Atualizada em ${new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small>`:''}<button type="button" class="lnk go" data-dgo="${esc(o.id)}">${o.cur?'Continuar visita':'Abrir visita'}</button></div><button type="button" class="rep" data-drep="${esc(o.id)}" title="Abrir relatório (PDF)" aria-label="Relatório PDF da visita: ${esc(nm)}">${icRep}PDF</button></div>`}).join('');
+ el.innerHTML=h}
 async function copyText(r,msg){try{await navigator.clipboard.writeText(r);toast(msg)}catch(e){const ta=document.createElement('textarea');ta.value=r;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg)}catch(x){toast('Não foi possível copiar.')}ta.remove()}}
 const showP=s=>{$('pan').hidden=!s;$('scrim').hidden=!s;if(s){PM='cur';panel()}};
 function report(o){
@@ -833,11 +896,11 @@ function report(o){
  return t;
 }
 /* formulário */
-let cur=null,cc=null,ph=null;
+let cur=null,cc=null,ph=[];
 const openD=d=>d.showModal?d.showModal():d.setAttribute('open','');
 const closeD=d=>d.close?d.close():d.removeAttribute('open');
 function form(item,rid){
- const r=rid?ST.recs.find(x=>x.id===rid):null;cur={item:r?r.item:item,id:r?.id||null};cc=r?.cls||null;ph=r?.photo||null;
+ const r=rid?ST.recs.find(x=>x.id===rid):null;cur={item:r?r.item:item,id:r?.id||null};cc=r?.cls||null;ph=[...phs(r)];
  $('ft').textContent=r?'Editar registro':'Registrar observação';$('fp').textContent=label(cur.item);
  $('cls').innerHTML=OPT.map(([k,l])=>`<button type="button" class="co" data-cls="${k}" aria-pressed="${cc===k}"><i class="dot c-${k}"></i>${l}</button>`).join('');
  $('f-desc').value=r?.desc||'';$('f-loc').value=r?.loc||'';$('f-rec').value=r?.rec||'';$('f-resp').value=r?.resp||'';$('f-fw').checked=!!r?.follow;
@@ -846,17 +909,21 @@ function form(item,rid){
  $('resps').innerHTML=[...new Set(ST.recs.map(x=>x.resp).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
  openD($('dlg'));
 }
-function showPh(){$('f-img').hidden=!ph;if(ph)$('f-img').src=ph;$('f-phx').hidden=!ph}
+function showPh(){$('f-phs').innerHTML=ph.map((u,i)=>`<figure><img src="${esc(u)}" alt="Foto ${i+1}"><button type="button" class="phx" data-phx="${i}" aria-label="Remover foto ${i+1}">×</button></figure>`).join('')}
 $('cls').addEventListener('click',e=>{const b=e.target.closest('.co');if(!b)return;cc=b.dataset.cls;[...$('cls').children].forEach(x=>x.setAttribute('aria-pressed',x===b))});
-$('f-ph').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,1000/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);ph=c.toDataURL('image/jpeg',.62);URL.revokeObjectURL(u);showPh()};img.onerror=()=>toast('Não foi possível ler a imagem.');img.src=u;e.target.value=''});
-$('f-phx').addEventListener('click',()=>{ph=null;showPh()});
+const rdImg=f=>new Promise(ok=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,1000/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.62))};img.onerror=()=>{URL.revokeObjectURL(u);ok(null)};img.src=u});
+$('f-ph').addEventListener('change',async e=>{const fs=[...e.target.files],a=ph;e.target.value='';if(!fs.length)return;
+ const room=MAXPH-a.length;if(room<=0){toast(`Máximo de ${MAXPH} fotos por registro.`);return}
+ let bad=0;for(const f of fs.slice(0,room)){const d=await rdImg(f);if(d)a.push(d);else bad++;if(a===ph)showPh()}
+ if(fs.length>room)toast(`Máximo de ${MAXPH} fotos por registro.`);else if(bad)toast(bad>1?'Não foi possível ler algumas imagens.':'Não foi possível ler a imagem.')});
+$('f-phs').addEventListener('click',e=>{const b=e.target.closest('[data-phx]');if(!b)return;ph.splice(+b.dataset.phx,1);showPh()});
 $('f-can').addEventListener('click',()=>closeD($('dlg')));
 $('f-ok').addEventListener('click',()=>{
  if(!cc){toast('Escolha a classificação.');return}
- const o={item:cur.item,cls:cc,desc:$('f-desc').value.trim(),loc:$('f-loc').value.trim(),rec:$('f-rec').value.trim(),resp:$('f-resp').value.trim(),follow:$('f-fw').checked,photo:ph,ts:Date.now()};
+ const o={item:cur.item,cls:cc,desc:$('f-desc').value.trim(),loc:$('f-loc').value.trim(),rec:$('f-rec').value.trim(),resp:$('f-resp').value.trim(),follow:$('f-fw').checked,photos:[...ph],photo:ph[0]||null,ts:Date.now()};
  let r=cur.id?ST.recs.find(x=>x.id===cur.id):null;
  if(r)Object.assign(r,o);else{r=Object.assign({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)},o);ST.recs.push(r)}
- if(!save()&&r.photo){r.photo=null;save();toast('Registro salvo sem a foto (sem espaço).')}else toast('Registro salvo.');
+ if(!save()&&phs(r).length){setPhs(r,[]);save();toast('Registro salvo sem as fotos (sem espaço).')}else toast('Registro salvo.');
  closeD($('dlg'));render();if(!$('pan').hidden)panel();$('cnt').textContent=ST.recs.length||'';
 });
 let cb=null,cb2=null;const ask=(t,p,f,g,yl,nl)=>{$('ct').textContent=t;$('cp').textContent=p;cb=f;cb2=g||null;$('cy').textContent=yl||'Confirmar';$('cn').textContent=nl||'Cancelar';openD($('cdlg'))};
@@ -865,7 +932,7 @@ $('f-del').addEventListener('click',()=>ask('Excluir este registro?','Esta açã
 /* eventos */
 document.addEventListener('click',e=>{const t=e.target;let b;
  if(b=t.closest('[data-sb]')){V=SB=b.dataset.sb;openIt=null;$('q').value='';render();return}
- if(b=t.closest('.tab')){V=b.dataset.v==='S'?SB:b.dataset.v;openIt=null;$('q').value='';render();scrollTo({top:0});return}
+ if(b=t.closest('.tab')){if(MON){MON=false;screen()}V=b.dataset.v==='S'?SB:b.dataset.v;openIt=null;$('q').value='';render();scrollTo({top:0});return}
  if(b=t.closest('[data-sec]')){const k=b.dataset.sec;open[k]=!(open[k]||$('q').value.trim());if(!open[k])delete open[k];render();return}
  if(b=t.closest('[data-it]')){openIt=openIt===b.dataset.it?null:b.dataset.it;render();return}
  if(b=t.closest('[data-vg]')){vg=b.dataset.vg;$('q').value='';render();return}
@@ -907,10 +974,12 @@ async function pdf(o){
  };
  const need=h=>{if(y+h>H-20){doc.addPage();head(false)}};
  const txt=(t,size,style,color,indent=0,lh=1.35)=>{doc.setFont('helvetica',style);doc.setFontSize(size);doc.setTextColor(...color);const ls=doc.splitTextToSize(fix(t),CW-indent);const step=size*0.3528*lh;ls.forEach(l=>{need(step);doc.text(l,M+indent,y+step*0.8);y+=step})};
- const FX=34;
+ const FX=34,PW=68,PH=55,PG=4;
+ /* fotos do registro em linhas de duas, cada uma cabendo em PW×PH mm */
+ const phRows=r=>{const a=[];phs(r).forEach(d=>{try{const p=doc.getImageProperties(d);let w=PW,h=w*p.height/p.width;if(h>PH){h=PH;w=h*p.width/p.height}a.push([d,w,h])}catch(e){}});const rows=[];for(let i=0;i<a.length;i+=2)rows.push(a.slice(i,i+2));return rows};
  const r0h=r=>{let hh=0;doc.setFont('helvetica','bold');doc.setFontSize(11);hh+=doc.splitTextToSize(fix(label(r.item)),CW-6).length*5.2+6;
   doc.setFontSize(9.5);[r.desc,r.loc,r.rec,r.resp].filter(Boolean).forEach(b=>hh+=doc.splitTextToSize(fix(b),CW-FX).length*4.6+0.6);
-  if(r.follow)hh+=7;if(r.photo){try{const p=doc.getImageProperties(r.photo);let w=70,h=w*p.height/p.width;if(h>60)h=60;hh+=h+3}catch(e){}}return Math.min(hh,H-60)};
+  if(r.follow)hh+=7;phRows(r).forEach(row=>hh+=Math.max(...row.map(x=>x[2]))+3);return Math.min(hh,H-60)};
  const sub=(t)=>{need(14);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(...NAVY);doc.text(fix(t),M,y+5);doc.setDrawColor(...GOLD);doc.setLineWidth(0.6);doc.line(M,y+7.5,M+14,y+7.5);doc.setLineWidth(0.2);y+=13};
  const cntOf=k=>o.recs.filter(r=>r.cls===k).length;
  const ORDER=['des','mel','pos','na'].map(k=>CLS.find(c=>c[0]===k)).filter(Boolean);
@@ -943,7 +1012,7 @@ async function pdf(o){
    const f=[['SITUAÇÃO',r.desc],['LOCAL',r.loc],['ORIENTAÇÃO',r.rec],['RESPONSÁVEL',r.resp]].filter(x=>x[1]);
    for(const [a,b] of f){doc.setFont('helvetica','normal');doc.setFontSize(9.5);const ls=doc.splitTextToSize(fix(b),CW-FX);need(ls.length*4.6);doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...MUTE);doc.text(fix(a),M+6,y+3.6);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(...INK);ls.forEach((ln,i)=>doc.text(ln,M+FX,y+3.6+i*4.6));y+=ls.length*4.6+0.8}
    if(r.follow){need(8);doc.setFillColor(250,240,214);doc.roundedRect(M+FX,y+0.5,50,5.6,1.4,1.4,'F');doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...PC.ate);doc.text('REQUER ACOMPANHAMENTO',M+FX+3,y+4.3);y+=8}
-   if(r.photo){try{const p=doc.getImageProperties(r.photo);let w=70,h=w*p.height/p.width;if(h>60){h=60;w=h*p.width/p.height}need(h+3);doc.addImage(r.photo,'JPEG',M+FX,y+1,w,h);doc.setDrawColor(...LINE);doc.rect(M+FX,y+1,w,h);y+=h+3}catch(e){}}
+   for(const row of phRows(r)){const rh=Math.max(...row.map(x=>x[2]));need(rh+3);row.forEach(([d,w,h],i)=>{const x=M+FX+i*(PW+PG);try{doc.addImage(d,'JPEG',x,y+1,w,h);doc.setDrawColor(...LINE);doc.rect(x,y+1,w,h)}catch(e){}});y+=rh+3}
    y+=3;need(4);doc.setDrawColor(...LINE);doc.line(M,y,W-M,y);y+=5;
   }
   y+=3;
@@ -991,9 +1060,18 @@ $('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-hcopy],[
  if(b.dataset.hpdf){const h=ST.hist.find(x=>x.id===b.dataset.hpdf);if(h)pdf(h);return}
  if(b.dataset.hcopy){const h=ST.hist.find(x=>x.id===b.dataset.hcopy);if(h)copyText(report(h),'Consolidação copiada.');return}
  if(b.dataset.hdel){ask('Excluir esta visita?','Ela será apagada para toda a equipe. Esta ação não pode ser desfeita.',()=>{SY().gone.push(b.dataset.hdel);ST.hist=ST.hist.filter(x=>x.id!==b.dataset.hdel);save();panel()});return}
- if(b.dataset.hopen){const go=()=>{const h=ST.hist.find(x=>x.id===b.dataset.hopen);if(!h)return;ST.hist=ST.hist.filter(x=>x!==h);if(hasCur())archive();ST.visit={...h.visit,mt:Date.now()};ST.recs=h.recs;ST.started=true;save();syncVisit();PM='cur';panel();render();toast('Visita reaberta.')};
-  if(hasCur())ask('Reabrir esta visita?','A visita atual será salva em “Visitas anteriores”.',go);else go()}
+ if(b.dataset.hopen)openHist(b.dataset.hopen)
 });
+function openHist(id){const h0=ST.hist.find(x=>x.id===id);if(!h0)return;
+ const go=()=>{const h=ST.hist.find(x=>x.id===id);if(!h)return;ST.hist=ST.hist.filter(x=>x!==h);if(hasCur())archive(true);ST.visit={...h.visit,mt:Date.now()};ST.recs=h.recs;ST.started=true;save();syncVisit();PM='cur';panel();render();scrollTo({top:0});toast(h.closed?'Visita reaberta.':'Visita aberta.')};
+ if(hasCur())ask(h0.closed?'Reabrir esta visita?':'Abrir esta visita?','A visita atual continua em andamento e fica no painel inicial.',go);else go()}
+$('monB').addEventListener('click',()=>{MON=true;screen();scrollTo({top:0});if(Date.now()-syLast>60000)qSync(300)});
+$('visB').addEventListener('click',()=>{MON=false;screen();scrollTo({top:0})});
+$('monBody').addEventListener('click',e=>{
+ const b=e.target.closest('[data-drep],[data-dgo]');if(!b)return;const id=b.dataset.drep||b.dataset.dgo,o=ongoing().find(x=>x.id===id);if(!o)return;
+ if(b.dataset.drep){pdf(o.cur?ST:o);return}
+ MON=false;if(o.cur){ST.started=true;save();syncVisit();render();scrollTo({top:0});return}
+ openHist(id)});
 $('copy').addEventListener('click',()=>copyText(report(),'Consolidação copiada.'));
 $('pdfB').addEventListener('click',()=>pdf());
 $('q').addEventListener('input',()=>{openIt=null;render()});
@@ -1014,7 +1092,7 @@ const save0=()=>{try{LS?.setItem(KEY,JSON.stringify(ST))}catch(e){}};
 const hashS=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(Math.imul(h,33)^s.charCodeAt(i))>>>0;return h.toString(36)+'.'+s.length};
 const vstate=(v,recs,closed)=>({vid:v.vid,visit:{obra:v.obra||'',data:v.data||'',resp:v.resp||'',acomp:v.acomp||''},del:v.del||[],recs,closed:closed||null,mt:v.mt||0});
 function allStates(){const a=[];if(ST.visit.vid&&hasCur())a.push({st:vstate(ST.visit,ST.recs,null),recs:ST.recs});ST.hist.forEach(h=>{if(!h.visit.vid)h.visit.vid=h.id;a.push({st:vstate(h.visit,h.recs,h.closed),recs:h.recs})});const C=CAD();if(C.obras.length||C.resps.length)a.push({st:{vid:'cadastro',kind:'cad',obras:C.obras,resps:C.resps},recs:[]});return a}
-function mergeRecs(a,b,del){const m=new Map(),url=r=>r.photo&&!String(r.photo).startsWith('data:');[...a,...b].forEach(r=>{if(!r||!r.id||del.has(r.id))return;const o=m.get(r.id);if(!o||(r.ts||0)>(o.ts||0)||((r.ts||0)===(o.ts||0)&&url(r)&&!url(o)))m.set(r.id,r)});return [...m.values()].sort((x,y)=>(x.ts||0)-(y.ts||0))}
+function mergeRecs(a,b,del){const m=new Map(),url=r=>{const a=phs(r);return a.length>0&&!a.some(isData)};[...a,...b].forEach(r=>{if(!r||!r.id||del.has(r.id))return;const o=m.get(r.id);if(!o||(r.ts||0)>(o.ts||0)||((r.ts||0)===(o.ts||0)&&url(r)&&!url(o)))m.set(r.id,r)});return [...m.values()].sort((x,y)=>(x.ts||0)-(y.ts||0))}
 function applyRemote(s){
  if(s&&s.kind==='cad'){mergeCad(s);return}
  if(!s||!s.vid||SY().gone.includes(s.vid))return;
@@ -1038,7 +1116,7 @@ async function syncNow(){
  syBusy=true;syMark('Sincronizando…','busy');
  try{
   const sy=SY();
-  for(const {st,recs} of allStates())for(const r of recs)if(r.photo&&String(r.photo).startsWith('data:')){const {url}=await postJ('/api/photo',{vid:st.vid,rid:r.id,data:r.photo});r.photo=url;save0()}
+  for(const {st,recs} of allStates())for(const r of recs)for(const u of phs(r).filter(isData)){const {url}=await postJ('/api/photo',{vid:st.vid,rid:r.id,data:u});const c=phs(r),i=c.indexOf(u);if(i>=0){c[i]=url;setPhs(r,c);save0()}}
   const push=[];
   for(const {st} of allStates()){const hs=hashS(JSON.stringify(st));if(sy.h[st.vid]!==hs)push.push({state:st,base:sy.files[st.vid]||[],hs})}
   const r=await postJ('/api/sync',{push:push.map(({state,base})=>({state,base})),gone:sy.gone,have:Object.values(sy.files).flat()});
@@ -1061,8 +1139,9 @@ async function syncNow(){
  finally{syBusy=false;if(syAgain){syAgain=false;qSync(500)}}
 }
 async function pdfPhotos(o){
- const recs=await Promise.all(o.recs.map(async r=>{if(!r.photo||String(r.photo).startsWith('data:'))return r;
-  try{const b=await (await fetch('/api/img?u='+encodeURIComponent(r.photo))).blob();const d=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)});return {...r,photo:d}}catch(e){return {...r,photo:null}}}));
+ const recs=await Promise.all(o.recs.map(async r=>{const a=phs(r);if(!a.length)return r;
+  const b=await Promise.all(a.map(async u=>{if(isData(u))return u;try{const bl=await (await fetch('/api/img?u='+encodeURIComponent(u))).blob();return await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(bl)})}catch(e){return null}}));
+  const f=b.filter(Boolean);return {...r,photos:f,photo:f[0]||null}}));
  return {...o,recs};
 }
 $('sync').addEventListener('click',()=>syncNow());
