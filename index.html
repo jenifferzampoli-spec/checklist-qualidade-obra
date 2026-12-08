@@ -207,7 +207,7 @@ main{padding-block:4px calc(var(--nav) + var(--sab) + 32px)}
 .pf{background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + var(--sab));display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pf .sp{display:none}
 .pf .btn,.pf .lnk{display:flex!important;align-items:center;justify-content:center;min-height:46px;border-radius:12px;background:var(--soft);border:0;font-size:14.5px;padding:0 10px;text-align:center}
-.pf .btn.pri{grid-column:1/-1;background:var(--pri);color:#fff}
+.pf .btn.pri{background:var(--pri);color:#fff}.pf .btn.sim{background:var(--accbg);color:var(--acc)}
 .pf .lnk.d{background:var(--desbg)}
 .sum{font-size:14px;color:var(--mute);padding:10px 2px 4px;margin:0}
 .gh{font-size:13px;font-weight:600;margin:18px 2px 8px;display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
@@ -332,13 +332,14 @@ summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-heigh
  .tbl .sbar{width:90px;height:6px;margin:0}
  .tsit{display:flex;align-items:center;gap:10px;margin-top:5px}
  .tsit .chip{white-space:nowrap}
+ .tup{display:block;color:var(--mute);font-size:12px;margin-top:2px}
  .tbl .acts{display:flex;gap:0;justify-content:flex-end;white-space:nowrap}
  .tbl .acts .lnk{font-size:13.5px;min-height:32px;padding:0 7px;border-radius:8px}
  .tbl .acts .lnk:hover{background:var(--soft)}
  .tbl td:last-child,.tbl th:last-child{position:sticky;right:0;background:var(--card);box-shadow:-8px 0 12px -10px rgba(10,20,40,.25)}
  .tbl th:last-child{background:var(--soft)}
  .tbl tfoot td:last-child{background:var(--soft)}
- .tbl td.o{min-width:200px}
+ .tbl td.o{min-width:180px}
  .chip.ok{background:var(--ld1);color:var(--pos)}
  .tbl tfoot td{background:var(--soft);font-weight:600;border-top:1px solid var(--line)}
  /* foto ampliada */
@@ -400,7 +401,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-heigh
 <aside class="pan" id="pan" hidden aria-label="Registros da visita">
  <div class="ph"><h2 id="ptitle">Registros da visita</h2><button class="x" id="closeP" type="button" aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
  <div class="pb" id="pbody"></div>
- <div class="pf" id="pfCur"><button class="btn pri" id="pdfB" type="button">Relatório PDF</button><button class="lnk" id="copy" type="button">Copiar texto</button><button class="lnk" id="gen" type="button">+ Observação geral</button><span class="sp"></span><button class="lnk" id="histB" type="button">Visitas anteriores</button><button class="lnk d" id="newv" type="button">Encerrar visita</button></div>
+ <div class="pf" id="pfCur"><button class="btn pri" id="pdfB" type="button">Relatório completo</button><button class="btn sim" id="pdfSB" type="button">Relatório simplificado</button><button class="lnk" id="copy" type="button">Copiar texto</button><button class="lnk" id="gen" type="button">+ Observação geral</button><span class="sp"></span><button class="lnk" id="histB" type="button">Visitas anteriores</button><button class="lnk d" id="newv" type="button">Encerrar visita</button></div>
  <div class="pf" id="pfHist" hidden><button class="btn pri" id="bkSave" type="button">Salvar cópia de segurança</button><button class="lnk" id="backB" type="button">‹ Voltar</button><span class="sp"></span><label class="lnk" for="bkLoad" style="cursor:pointer">Restaurar cópia<input type="file" id="bkLoad" accept=".json,application/json" hidden></label></div>
 </aside>
 
@@ -938,7 +939,7 @@ function hist(){
  const info=`<p class="sum">${CAN?'As visitas da equipe são sincronizadas com o servidor sempre que há internet. ':''}${lb} A cópia guarda a visita atual e todas as visitas anteriores, com fotos, num arquivo que você pode restaurar em qualquer aparelho.</p>`;
  const ON=h=>h.visit.obra||'Obra não informada',ob={};ST.hist.forEach(h=>ob[ON(h)]=(ob[ON(h)]||0)+1);if(HF&&!ob[HF])HF='';
  const flt=Object.keys(ob).length>1?`<select class="hf" id="hf" aria-label="Filtrar por obra"><option value="">Todas as obras (${ST.hist.length})</option>${Object.keys(ob).sort((a,b)=>a.localeCompare(b,'pt-BR')).map(k=>`<option value="${esc(k)}"${k===HF?' selected':''}>${esc(k)} (${ob[k]})</option>`).join('')}</select>`:'';
- $('pbody').innerHTML=info+flt+(ST.hist.length?ST.hist.filter(h=>!HF||ON(h)===HF).sort((a,b)=>(b.closed||b.visit.mt||0)-(a.closed||a.visit.mt||0)).map(h=>`<div class="rc" style="cursor:default"><b>${esc(h.visit.obra||'Obra não informada')}</b><small>${fmtD(h.visit.data)} · ${h.recs.length} registro${h.recs.length!==1?'s':''} · ${h.closed?'encerrada em '+new Date(h.closed).toLocaleDateString('pt-BR'):'em andamento'}</small><div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:4px"><button type="button" class="lnk" data-hpdf="${h.id}">PDF</button><button type="button" class="lnk" data-hcopy="${h.id}">Copiar</button><button type="button" class="lnk" data-hopen="${h.id}">${h.closed?'Reabrir':'Abrir'}</button>${h.closed?'':`<button type="button" class="lnk" data-hclose="${h.id}">Encerrar</button>`}<button type="button" class="lnk d" data-hdel="${h.id}">Excluir</button></div></div>`).join(''):'<p class="sum">Nenhuma outra visita ainda. Ao tocar em “Encerrar visita”, ela fica salva aqui.</p>');
+ $('pbody').innerHTML=info+flt+(ST.hist.length?ST.hist.filter(h=>!HF||ON(h)===HF).sort((a,b)=>(b.closed||b.visit.mt||0)-(a.closed||a.visit.mt||0)).map(h=>`<div class="rc" style="cursor:default"><b>${esc(h.visit.obra||'Obra não informada')}</b><small>${fmtD(h.visit.data)} · ${h.recs.length} registro${h.recs.length!==1?'s':''} · ${h.closed?'encerrada em '+new Date(h.closed).toLocaleDateString('pt-BR'):'em andamento'}</small><div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:4px"><button type="button" class="lnk" data-hpdf="${h.id}">PDF completo</button><button type="button" class="lnk" data-hsim="${h.id}">PDF simplificado</button><button type="button" class="lnk" data-hcopy="${h.id}">Copiar</button><button type="button" class="lnk" data-hopen="${h.id}">${h.closed?'Reabrir':'Abrir'}</button>${h.closed?'':`<button type="button" class="lnk" data-hclose="${h.id}">Encerrar</button>`}<button type="button" class="lnk d" data-hdel="${h.id}">Excluir</button></div></div>`).join(''):'<p class="sum">Nenhuma outra visita ainda. Ao tocar em “Encerrar visita”, ela fica salva aqui.</p>');
 }
 const hasCur=()=>ST.recs.length||ST.visit.obra;
 function archive(keepOpen){if(!ST.visit.vid)ST.visit.vid=nid();ST.hist=ST.hist.filter(h=>h.visit.vid!==ST.visit.vid);ST.hist.push({id:ST.visit.vid,visit:{...ST.visit,mt:Date.now()},recs:ST.recs,closed:keepOpen?null:Date.now()});ST.visit={obra:'',data:'',resp:'',acomp:''};ST.recs=[];ST.started=false}
@@ -977,11 +978,11 @@ function dash(){const a=ongoing(),el=$('monBody');$('mcnt').textContent=a.length
  /* cartões das visitas em andamento */
  h+=`<div><h2>Visitas em andamento</h2><div class="mcards">`+[...a].sort((x,y)=>updAt(y)-updAt(x)).map(o=>{const v=o.visit,m=o.recs.length,f=o.recs.filter(r=>r.follow).length,t=updAt(o),nm=v.obra||'Obra não informada';
   const st=m?KORD.map(k=>{const c=nCls(o.recs,k);return c?`<span><i class="dot c-${k}"></i>${c} ${SHORT[k][c>1?1:0]}</span>`:''}).join(''):'<span>Nenhum registro ainda</span>';
-  return `<div class="mc"><div class="mi"><b>${esc(nm)}${o.cur?'<span class="tag">aberta aqui</span>':''}</b><small>${fmtD(v.data)}${v.resp?' · '+esc(v.resp):''} · ${m} registro${m!==1?'s':''}${f?` · ${f} requer${f>1?'em':''} acompanhamento`:''}</small>${m?sbar(o.recs,1):''}<div class="st">${st}</div>${t?`<small>Atualizada em ${new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small>`:''}<div class="acts"><button type="button" class="lnk go" data-dgo="${esc(o.id)}">${o.cur?'Continuar visita':'Abrir visita'}</button><button type="button" class="lnk go" data-dclose="${esc(o.id)}">Encerrar</button></div></div><button type="button" class="rep" data-drep="${esc(o.id)}" title="Abrir relatório (PDF)" aria-label="Relatório PDF da visita: ${esc(nm)}">${icRep}PDF</button></div>`}).join('')+'</div></div></div>';
+  return `<div class="mc"><div class="mi"><b>${esc(nm)}${o.cur?'<span class="tag">aberta aqui</span>':''}</b><small>${fmtD(v.data)}${v.resp?' · '+esc(v.resp):''} · ${m} registro${m!==1?'s':''}${f?` · ${f} requer${f>1?'em':''} acompanhamento`:''}</small>${m?sbar(o.recs,1):''}<div class="st">${st}</div>${t?`<small>Atualizada em ${new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small>`:''}<div class="acts"><button type="button" class="lnk go" data-dgo="${esc(o.id)}">${o.cur?'Continuar visita':'Abrir visita'}</button><button type="button" class="lnk go" data-dsim="${esc(o.id)}">Resumo</button><button type="button" class="lnk go" data-dclose="${esc(o.id)}">Encerrar</button></div></div><button type="button" class="rep" data-drep="${esc(o.id)}" title="Abrir relatório (PDF)" aria-label="Relatório PDF da visita: ${esc(nm)}">${icRep}PDF</button></div>`}).join('')+'</div></div></div>';
  el.innerHTML=h}
 /* computador: tabela com todas as visitas (em andamento e encerradas), com busca, filtro e ordenação */
 function allV(){const a=[];if(ST.visit.vid&&hasCur())a.push({cur:true,id:ST.visit.vid,visit:ST.visit,recs:ST.recs,closed:null});ST.hist.forEach(h=>a.push({cur:false,id:h.id,visit:h.visit,recs:h.recs,closed:h.closed||null}));return a}
-const TCOL=[['obra','Obra'],['data','Data'],['resp','Responsável'],['n','Reg.',1],['des','Desv.',1],['mel','Melh.',1],['pos','Pos.',1],['fw','Acomp.',1],['upd','Atualizada']];
+const TCOL=[['obra','Obra'],['data','Data'],['resp','Responsável'],['n','Reg.',1],['des','Desv.',1],['mel','Melh.',1],['pos','Pos.',1],['fw','Acomp.',1]];
 function tabV(){const el=$('monBody');
  if(!$('tq')){el.innerHTML=`<div class="tflt"><input type="search" id="tq" placeholder="Buscar por obra ou responsável" aria-label="Buscar visitas"><select id="tst" aria-label="Situação"><option value="">Todas as situações</option><option value="and">Em andamento</option><option value="enc">Encerradas</option></select><span class="tn" id="tn"></span></div><div class="tw"><table class="tbl"><thead><tr></tr></thead><tbody id="tbd"></tbody><tfoot id="tft"></tfoot></table></div>`}
  el.querySelector('thead tr').innerHTML=TCOL.map(([k,l,n])=>`<th${n?' class="n"':''}${TS.k===k?` aria-sort="${TS.d>0?'ascending':'descending'}"`:''}><button type="button" data-tsort="${k}">${l}${TS.k===k?(TS.d>0?' ▲':' ▼'):''}</button></th>`).join('')+'<th></th>';
@@ -991,9 +992,9 @@ function tabV(){const el=$('monBody');
  const k=TS.k,txt=k==='obra'||k==='resp';
  rows.sort((x,y)=>(txt?x[k].localeCompare(y[k],'pt-BR'):(x[k]>y[k])-(x[k]<y[k]))*TS.d||(y.upd-x.upd));
  const nz=v=>v?v:'<span class="z">0</span>';
- $('tbd').innerHTML=rows.map(r=>{const o=r.o,id=esc(o.id);return `<tr><td class="o"><b>${esc(r.obra)}${o.cur?'<span class="tag">aberta aqui</span>':''}</b><span class="tsit">${o.closed?`<span class="chip" title="Encerrada em ${new Date(o.closed).toLocaleDateString('pt-BR')}">Encerrada ${new Date(o.closed).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</span>`:'<span class="chip on">Em andamento</span>'}${r.n?sbar(o.recs,1):''}</span></td><td>${fmtD(r.data)}</td><td>${esc(r.resp)||'<span class="z">—</span>'}</td><td class="n">${nz(r.n)}</td><td class="n">${nz(r.des)}</td><td class="n">${nz(r.mel)}</td><td class="n">${nz(r.pos)}</td><td class="n">${nz(r.fw)}</td><td>${r.upd?new Date(r.upd).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—'}</td><td><div class="acts"><button type="button" class="lnk" data-tgo="${id}">${o.cur?'Continuar':o.closed?'Reabrir':'Abrir'}</button><button type="button" class="lnk" data-tpdf="${id}">PDF</button>${o.closed?'':`<button type="button" class="lnk" data-tclose="${id}">Encerrar</button>`}</div></td></tr>`}).join('')||`<tr><td colspan="${TCOL.length+1}" class="z" style="text-align:center;padding:28px">${allV().length?'Nenhuma visita encontrada com esses filtros.':'Nenhuma visita registrada ainda.'}</td></tr>`;
+ $('tbd').innerHTML=rows.map(r=>{const o=r.o,id=esc(o.id);return `<tr><td class="o"><b>${esc(r.obra)}${o.cur?'<span class="tag">aberta aqui</span>':''}</b><span class="tsit">${o.closed?`<span class="chip" title="Encerrada em ${new Date(o.closed).toLocaleDateString('pt-BR')}">Encerrada ${new Date(o.closed).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</span>`:'<span class="chip on">Em andamento</span>'}${r.n?sbar(o.recs,1):''}</span></td><td>${fmtD(r.data)}${r.upd?`<small class="tup">atualizada ${new Date(r.upd).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small>`:''}</td><td>${esc(r.resp)||'<span class="z">—</span>'}</td><td class="n">${nz(r.n)}</td><td class="n">${nz(r.des)}</td><td class="n">${nz(r.mel)}</td><td class="n">${nz(r.pos)}</td><td class="n">${nz(r.fw)}</td><td><div class="acts"><button type="button" class="lnk" data-tgo="${id}">${o.closed?'Reabrir':'Abrir'}</button><button type="button" class="lnk" data-tpdf="${id}">PDF</button><button type="button" class="lnk" data-tsim="${id}">Resumo</button>${o.closed?'':`<button type="button" class="lnk" data-tclose="${id}">Encerrar</button>`}</div></td></tr>`}).join('')||`<tr><td colspan="${TCOL.length+1}" class="z" style="text-align:center;padding:28px">${allV().length?'Nenhuma visita encontrada com esses filtros.':'Nenhuma visita registrada ainda.'}</td></tr>`;
  const sum=f=>rows.reduce((t,r)=>t+r[f],0);
- $('tft').innerHTML=rows.length>1?`<tr><td colspan="3">Total (${rows.length} visitas)</td><td class="n">${sum('n')}</td><td class="n">${sum('des')}</td><td class="n">${sum('mel')}</td><td class="n">${sum('pos')}</td><td class="n">${sum('fw')}</td><td></td><td></td></tr>`:'';
+ $('tft').innerHTML=rows.length>1?`<tr><td colspan="3">Total (${rows.length} visitas)</td><td class="n">${sum('n')}</td><td class="n">${sum('des')}</td><td class="n">${sum('mel')}</td><td class="n">${sum('pos')}</td><td class="n">${sum('fw')}</td><td></td></tr>`:'';
  $('tn').textContent=`${rows.length} de ${allV().length} visita${allV().length!==1?'s':''}`}
 async function copyText(r,msg){try{await navigator.clipboard.writeText(r);toast(msg)}catch(e){const ta=document.createElement('textarea');ta.value=r;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg)}catch(x){toast('Não foi possível copiar.')}ta.remove()}}
 const showP=s=>{$('pan').hidden=!s;$('scrim').hidden=!s;if(s){PM='cur';panel()}};
@@ -1144,6 +1145,106 @@ async function pdf(o){
  if(DL){try{await DL.save({filename:nm,data:doc.output('blob')});toast('Relatório PDF salvo.')}catch(e){toast(e&&e.code==='declined'?'Download cancelado.':'Não foi possível salvar o PDF.')}return}
  try{await saveFile(doc.output('blob'),nm,'Relatório PDF gerado.')}catch(e){toast('Não foi possível gerar o PDF.')}
 }
+/* ---------- relatório simplificado: gráfico, explicação de cada classificação e fotos ---------- */
+const SIMP={des:{t:'O que precisa ser corrigido',e:'Desvio: algo fora do padrão ou do projeto, que precisa de correção.',lb:['desvio','desvios']},
+ mel:{t:'O que pode melhorar',e:'Oportunidade de melhoria: está aceitável, mas pode ficar melhor.',lb:['oportunidade de melhoria','oportunidades de melhoria']},
+ pos:{t:'O que está bom',e:'Ponto positivo: boa prática que deve ser mantida e servir de exemplo.',lb:['ponto positivo','pontos positivos']}};
+/* rosca do gráfico desenhada em canvas e inserida como imagem */
+function donut(cnt){const S=600,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.fillStyle='#f4f6fa';g.fillRect(0,0,S,S);
+ const tot=cnt.reduce((t,[,n])=>t+n,0),R=S/2-10,W=S*0.17;let a=-Math.PI/2;
+ g.lineWidth=W;g.lineCap='butt';
+ if(!tot){g.strokeStyle='#e4e7ed';g.beginPath();g.arc(S/2,S/2,R-W/2,0,Math.PI*2);g.stroke()}
+ cnt.forEach(([k,n])=>{if(!n)return;const da=Math.PI*2*n/tot;g.strokeStyle=`rgb(${PC[k].join(',')})`;g.beginPath();g.arc(S/2,S/2,R-W/2,a,a+da);g.stroke();
+  if(n<tot){g.strokeStyle='#f4f6fa';g.lineWidth=6;g.beginPath();g.moveTo(S/2+Math.cos(a)*(R-W),S/2+Math.sin(a)*(R-W));g.lineTo(S/2+Math.cos(a)*R,S/2+Math.sin(a)*R);g.stroke();g.lineWidth=W}a+=da});
+ return c.toDataURL('image/jpeg',.92)}
+async function pdfS(o){
+ o=o||ST;if(!window.jspdf){toast('Gerador de PDF indisponível.');return}
+ if(!o.recs.length){toast('Não há registros nesta visita.');return}
+ toast('Preparando o relatório simplificado…');
+ o=await pdfPhotos(o);
+ const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),W=210,H=297,M=16,CW=W-2*M;let y=0;
+ const v=o.visit,NAVY=[20,40,75],MUTE=[104,114,132],INK=[20,34,61],LIGHT=[244,246,250],LINE=[221,226,234],GOLD=[176,138,62];
+ const KS=['des','mel','pos'],cnt=KS.map(k=>[k,o.recs.filter(r=>r.cls===k).length]),tot=cnt.reduce((t,[,n])=>t+n,0),nNA=o.recs.filter(r=>r.cls==='na').length;
+ const tint=(c,f)=>c.map(x=>Math.round(x+(255-x)*f));
+ const head=first=>{
+  if(first){doc.setFillColor(...NAVY);doc.rect(0,0,W,40,'F');doc.setFillColor(...GOLD);doc.rect(0,40,W,1.4,'F');
+   doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.text('PRC  |  MONITORAMENTO TÉCNICO DE OBRAS',M,14);
+   doc.setFontSize(22);doc.text(fix('Resumo da Visita'),M,27);
+   doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(200,210,228);doc.text(fix(v.obra||''),M,35);y=50}
+  else{doc.setFillColor(...NAVY);doc.rect(0,0,W,13,'F');doc.setFillColor(...GOLD);doc.rect(0,13,W,0.8,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('PRC',M,8.6);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text(fix('Resumo da Visita'),M+11,8.6);doc.text(fix((v.obra||'')+(v.data?' · '+fmtD(v.data):'')),W-M,8.6,{align:'right'});y=22}};
+ const need=h=>{if(y+h>H-18){doc.addPage();head(false);return true}return false};
+ const lines=(t,size,w,style='normal')=>{doc.setFont('helvetica',style);doc.setFontSize(size);return doc.splitTextToSize(fix(t),w)};
+ head(true);
+ /* dados da visita em uma linha */
+ const info=[v.data&&['Data',fmtD(v.data)],v.resp&&['Responsável',v.resp],v.acomp&&['Acompanhado por',v.acomp]].filter(Boolean);
+ if(info.length){let x=M;info.forEach(([k,val])=>{doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...MUTE);doc.text(fix(k.toUpperCase()),x,y);doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(...INK);doc.text(fix(val),x,y+5.5);x+=Math.max(42,doc.getTextWidth(fix(val))+12)});y+=14}
+ /* bloco do gráfico */
+ doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(...NAVY);doc.text(fix('Como foi a visita'),M,y+5);doc.setDrawColor(...GOLD);doc.setLineWidth(0.6);doc.line(M,y+7.5,M+14,y+7.5);doc.setLineWidth(0.2);y+=13;
+ const bh=80;doc.setFillColor(...LIGHT);doc.roundedRect(M,y,CW,bh,3,3,'F');
+ const D=62,dx=M+6,dy=y+(bh-D)/2;doc.addImage(donut(cnt),'JPEG',dx,dy,D,D);
+ doc.setFillColor(255,255,255);doc.circle(dx+D/2,dy+D/2,D*0.33-0.3,'F');
+ doc.setFont('helvetica','bold');doc.setFontSize(24);doc.setTextColor(...INK);doc.text(String(tot),dx+D/2,dy+D/2+1.5,{align:'center'});
+ doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...MUTE);doc.text(tot===1?'apontamento':'apontamentos',dx+D/2,dy+D/2+6.5,{align:'center'});
+ const lx=dx+D+10,lw=M+CW-6-lx;let ly=y+9;
+ cnt.forEach(([k,n])=>{const pct=tot?Math.round(n*100/tot):0;
+  doc.setFillColor(...PC[k]);doc.roundedRect(lx,ly,13,13,2,2,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(String(n),lx+6.5,ly+8.8,{align:'center'});
+  doc.setTextColor(...INK);doc.setFontSize(11);doc.text(fix(CN[k]),lx+17,ly+4.6);
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...MUTE);lines((x=>x[0].toUpperCase()+x.slice(1))(SIMP[k].e.split(': ')[1]),8.5,lw-17).slice(0,2).forEach((l,j)=>doc.text(l,lx+17,ly+9.2+j*3.6));
+  doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...PC[k]);doc.text(pct+'%',lx+lw,ly+4.6,{align:'right'});
+  doc.setFillColor(...tint(PC[k],.8));doc.rect(lx+17,ly+15.2,lw-17,1.6,'F');if(n){doc.setFillColor(...PC[k]);doc.rect(lx+17,ly+15.2,(lw-17)*n/tot,1.6,'F')}
+  ly+=23});
+ y+=bh+8;
+ /* em resumo: frase explicando o resultado */
+ const pl=(k,n)=>`${n} ${SIMP[k].lb[n===1?0:1]}`,[nd,nm,np]=cnt.map(c=>c[1]),fw=o.recs.filter(r=>r.follow).length;
+ let msg=`Nesta visita foram feitos ${tot} apontamento${tot===1?'':'s'}: ${pl('des',nd)}, ${pl('mel',nm)} e ${pl('pos',np)}. `;
+ msg+=nd?`A prioridade é corrigir ${nd===1?'o desvio listado':'os '+nd+' desvios listados'} na próxima seção${fw?`; ${fw} ${fw===1?'registro requer':'registros requerem'} acompanhamento nas próximas visitas`:''}.`:(nm?'Não foram encontrados desvios. As oportunidades de melhoria indicam onde a obra pode evoluir.':'Não foram encontrados desvios nem oportunidades de melhoria. Parabéns à equipe!');
+ if(np)msg+=` ${np===1?'O ponto positivo mostra':'Os pontos positivos mostram'} o que está funcionando bem e deve continuar.`;
+ const ml=lines(msg,10.5,CW-14),mh=ml.length*5+12;need(mh);
+ doc.setFillColor(...tint(NAVY,.9));doc.roundedRect(M,y,CW,mh,3,3,'F');doc.setFillColor(...NAVY);doc.rect(M,y,1.4,mh,'F');
+ doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...NAVY);doc.text('EM RESUMO',M+7,y+6.5);
+ doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(...INK);ml.forEach((l,i)=>doc.text(l,M+7,y+12+i*5));y+=mh+10;
+ /* principais pontos: lista curta na 1ª página, se couber */
+ {const blk=cnt.filter(([,n])=>n).map(([k])=>{const rs=o.recs.filter(r=>r.cls===k);return [k,rs.slice(0,3).map(r=>{const l=lines(label(r.item)+(r.desc?' - '+r.desc:''),9.5,CW-14);return l.length>1?l[0].replace(/\s+\S*$/,'')+'…':l[0]}),rs.length-3]});
+  const hh=12+blk.reduce((t,[,a,m])=>t+8+a.length*5+(m>0?5:0),0);
+  if(blk.length&&y+hh<H-22){doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(...NAVY);doc.text(fix('Principais pontos'),M,y+5);doc.setDrawColor(...GOLD);doc.setLineWidth(0.6);doc.line(M,y+7.5,M+14,y+7.5);doc.setLineWidth(0.2);y+=14;
+   blk.forEach(([k,a,m])=>{doc.setFillColor(...PC[k]);doc.circle(M+1.8,y+1.4,1.6,'F');doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(...PC[k]);doc.text(fix(SIMP[k].t),M+6,y+2.8);y+=7;
+    doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(...INK);a.forEach(l=>{doc.text('•',M+6,y+1);doc.text(l,M+10,y+1);y+=5});
+    if(m>0){doc.setTextColor(...MUTE);doc.text(fix(`e mais ${m} (veja a seguir)`),M+10,y+1);y+=5}y+=1});
+   y+=4}}
+ /* registros por classificação, com fotos */
+ const PHW=(CW-12-8)/3,PHH=46,MXP=3;
+ const phSz=d=>{try{const p=doc.getImageProperties(d);let w=PHW,h=w*p.height/p.width;if(h>PHH){h=PHH;w=h*p.width/p.height}return [d,w,h]}catch(e){return null}};
+ const cardH=r=>{const th=lines(label(r.item),11,CW-12,'bold').length*5.2,fh=[r.desc,r.loc,r.rec].filter(Boolean).reduce((t,b)=>t+lines(b,10,CW-12-28).length*4.8+1.5,0),ps=phs(r).slice(0,MXP).map(phSz).filter(Boolean),ph=ps.length?Math.max(...ps.map(x=>x[2]))+6:0;return 7+th+1+fh+(r.follow?7:0)+ph+(phs(r).length>MXP?5:0)+8};
+ let sn=0;
+ for(const [k,n] of cnt){if(!n)continue;sn++;const rs=o.recs.filter(r=>r.cls===k);
+  need(22+Math.min(cardH(rs[0]),H-80));
+  doc.setFillColor(...PC[k]);doc.roundedRect(M,y,CW,11,2,2,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(fix(`${sn}. ${SIMP[k].t}`),M+5,y+7.4);
+  doc.setFontSize(10);doc.text(fix(pl(k,n)),W-M-5,y+7.4,{align:'right'});y+=14;
+  doc.setFont('helvetica','italic');doc.setFontSize(9);doc.setTextColor(...MUTE);doc.text(fix(SIMP[k].e),M,y+3);y+=8;
+  rs.forEach((r,i)=>{
+   const tl=lines(label(r.item),11,CW-12,'bold');
+   const fl=[['O que vimos',r.desc],['Onde',r.loc],['O que fazer',r.rec]].filter(x=>x[1]).map(([a,b])=>[a,lines(b,10,CW-12-28)]);
+   const ps=phs(r).slice(0,MXP).map(phSz).filter(Boolean),prow=ps.length?[ps]:[];
+   need(Math.min(cardH(r),H-40));
+   const y0=y,p0=doc.getNumberOfPages();doc.setDrawColor(...LINE);doc.setFillColor(255,255,255);
+   /* cartão: se não couber na página, é desenhado em partes */
+   y+=7;doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...INK);tl.forEach(l=>{doc.text(l,M+6,y);y+=5.2});y+=1;
+   fl.forEach(([a,l])=>{need(l.length*4.8+2);doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...PC[k]);doc.text(fix(a.toUpperCase()),M+6,y+3.4);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...INK);l.forEach((ln,j)=>doc.text(ln,M+34,y+3.4+j*4.8));y+=l.length*4.8+1.5});
+   if(r.follow){need(7);doc.setFillColor(250,240,214);doc.roundedRect(M+6,y+0.5,46,5.4,1.4,1.4,'F');doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...PC.ate);doc.text('REQUER ACOMPANHAMENTO',M+9,y+4.2);y+=7}
+   if(prow.length)y+=2;
+   prow.forEach(rw=>{const rh=Math.max(...rw.map(x=>x[2]));need(rh+4);let x=M+6;rw.forEach(([d,w,h])=>{try{doc.addImage(d,'JPEG',x,y,w,h);doc.setDrawColor(...LINE);doc.rect(x,y,w,h)}catch(e){}x+=w+4});y+=rh+4});
+   if(phs(r).length>MXP){doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...MUTE);doc.text(fix(`+ ${phs(r).length-MXP} foto(s) no relatório completo`),M+6,y+3);y+=5}
+   y+=3;
+   if(p0===doc.getNumberOfPages()){doc.setFillColor(...PC[k]);doc.rect(M,y0+2,1.4,y-y0-4,'F')}
+   doc.setDrawColor(...LINE);doc.line(M,y,W-M,y);y+=5});
+  y+=4}
+ if(nNA){need(10);doc.setFont('helvetica','italic');doc.setFontSize(9);doc.setTextColor(...MUTE);doc.text(fix(`${nNA} ${nNA===1?'item marcado':'itens marcados'} como "Não avaliado / N.A." não ${nNA===1?'aparece':'aparecem'} neste resumo (veja o relatório completo).`),M,y+3,{maxWidth:CW});y+=10}
+ const np2=doc.getNumberOfPages(),gen=new Date().toLocaleString('pt-BR');
+ for(let i=1;i<=np2;i++){doc.setPage(i);doc.setDrawColor(...LINE);doc.line(M,H-13,W-M,H-13);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUTE);doc.text(fix('Resumo da visita · '+(v.obra||'')),M,H-8);doc.text(fix(`Gerado em ${gen}`),W/2,H-8,{align:'center'});doc.text(`Página ${i} de ${np2}`,W-M,H-8,{align:'right'})}
+ const fnm=`resumo-visita-${(v.obra||'obra').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').toLowerCase()}-${v.data||'sem-data'}.pdf`;
+ if(DL){try{await DL.save({filename:fnm,data:doc.output('blob')});toast('Relatório simplificado salvo.')}catch(e){toast(e&&e.code==='declined'?'Download cancelado.':'Não foi possível salvar o PDF.')}return}
+ try{await saveFile(doc.output('blob'),fnm,'Relatório simplificado gerado.')}catch(e){toast('Não foi possível gerar o PDF.')}
+}
 let DL=null;try{window.claude?.use?.('downloads').then(x=>{DL=x}).catch(()=>{})}catch(e){}
 $('bkSave').addEventListener('click',async()=>{const now=new Date(),nm=`backup-monitoramento-prc-${now.toISOString().slice(0,10)}.json`;
  const ok=()=>{ST.lastBackup=now.getTime();save();toast('Cópia de segurança salva.');panel()};
@@ -1173,7 +1274,8 @@ $('bkLoad').addEventListener('change',e=>{const f=e.target.files[0];e.target.val
  syncVisit();render();panel();$('cnt').textContent=ST.recs.length||'';
  toast([merged&&`${merged} visita(s) juntada(s)`,added&&`${added} visita(s) nova(s)`].filter(Boolean).join(' · ')||'Nada novo para acrescentar.')}).catch(()=>toast('Arquivo de cópia inválido.'))});
 $('backB').addEventListener('click',()=>{PM='cur';panel()});
-$('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-hcopy],[data-hopen],[data-hdel],[data-hpdf],[data-hclose]');if(!b)return;
+$('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-hcopy],[data-hopen],[data-hdel],[data-hpdf],[data-hsim],[data-hclose]');if(!b)return;
+ if(b.dataset.hsim){const h=ST.hist.find(x=>x.id===b.dataset.hsim);if(h)pdfS(h);return}
  if(b.dataset.hclose){closeVisit(b.dataset.hclose);return}
  if(b.dataset.hpdf){const h=ST.hist.find(x=>x.id===b.dataset.hpdf);if(h)pdf(h);return}
  if(b.dataset.hcopy){const h=ST.hist.find(x=>x.id===b.dataset.hcopy);if(h)copyText(report(h),'Consolidação copiada.');return}
@@ -1196,21 +1298,23 @@ $('mseg').addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(
 $('monB').addEventListener('click',()=>{MON=true;MT='dash';screen();scrollTo({top:0});if(Date.now()-syLast>60000)qSync(300)});
 $('visB').addEventListener('click',()=>{MON=false;screen();scrollTo({top:0})});
 $('monBody').addEventListener('input',e=>{if(e.target.id==='tq'||e.target.id==='tst')tabV()});
-$('monBody').addEventListener('click',e=>{const tb=e.target.closest('[data-tsort],[data-tgo],[data-tpdf],[data-tcopy],[data-tclose]');
+$('monBody').addEventListener('click',e=>{const tb=e.target.closest('[data-tsort],[data-tgo],[data-tpdf],[data-tsim],[data-tcopy],[data-tclose]');
  if(tb){const d=tb.dataset;if(d.tsort){TS=TS.k===d.tsort?{k:d.tsort,d:-TS.d}:{k:d.tsort,d:['obra','resp'].includes(d.tsort)?1:-1};tabV();return}
-  const id=d.tgo||d.tpdf||d.tcopy||d.tclose,o=allV().find(x=>x.id===id);if(!o)return;
+  const id=d.tgo||d.tpdf||d.tsim||d.tcopy||d.tclose,o=allV().find(x=>x.id===id);if(!o)return;
   if(d.tclose){closeVisit(id);return}
   if(d.tpdf){pdf(o.cur?ST:o);return}
+  if(d.tsim){pdfS(o.cur?ST:o);return}
   if(d.tcopy){copyText(report(o.cur?ST:o),'Consolidação copiada.');return}
   if(o.cur){MON=false;ST.started=true;save();syncVisit();render();scrollTo({top:0});return}
   MON=false;openHist(id);return}
  const c0=e.target.closest('[data-dclose]');if(c0){closeVisit(c0.dataset.dclose);return}
- const b=e.target.closest('[data-drep],[data-dgo]');if(!b)return;const id=b.dataset.drep||b.dataset.dgo,o=ongoing().find(x=>x.id===id);if(!o)return;
+ const b=e.target.closest('[data-drep],[data-dgo],[data-dsim]');if(!b)return;const id=b.dataset.drep||b.dataset.dgo||b.dataset.dsim,o=ongoing().find(x=>x.id===id);if(!o)return;
  if(b.dataset.drep){pdf(o.cur?ST:o);return}
+ if(b.dataset.dsim){pdfS(o.cur?ST:o);return}
  MON=false;if(o.cur){ST.started=true;save();syncVisit();render();scrollTo({top:0});return}
  openHist(id)});
 $('copy').addEventListener('click',()=>copyText(report(),'Consolidação copiada.'));
-$('pdfB').addEventListener('click',()=>pdf());
+$('pdfB').addEventListener('click',()=>pdf());$('pdfSB').addEventListener('click',()=>pdfS());
 $('q').addEventListener('input',()=>{openIt=null;render()});
 $('s-go').addEventListener('click',async()=>{const o=$('s-obra').value.trim();if(!o){toast('Informe a obra.');$('s-obra').focus();return}
  if(!await offerNew('obras',o))return;await offerNew('resps',$('s-resp').value.trim());
