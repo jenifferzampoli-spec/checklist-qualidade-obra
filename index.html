@@ -859,6 +859,8 @@ const MAXPH=10,isData=u=>String(u).startsWith('data:');
 /* fotos de um registro: lista em r.photos (r.photo = 1ª foto, mantido para versões antigas e para o banco) */
 const phs=r=>Array.isArray(r?.photos)?r.photos.filter(Boolean):(r?.photo?[r.photo]:[]);
 const setPhs=(r,a)=>{r.photos=a;r.photo=a[0]||null};
+/* fotos antigas (Vercel Blob) são exibidas pelo próprio domínio, que tem acesso ao armazenamento */
+const psrc=u=>/^https:\/\/[^/]+\.blob\.vercel-storage\.com\//.test(u)&&CAN?'/api/img?u='+encodeURIComponent(u):u;
 const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,2400)};
 const chev='<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 3 5 5-5 5"/></svg>';
 /* computador: tela larga ativa o layout com menu lateral e coluna de detalhes */
@@ -930,7 +932,7 @@ function panel(){
  if(PM==='hist'){hist();return}
  const c={};CLS.forEach(([k])=>c[k]=ST.recs.filter(r=>r.cls===k));
  let h=ST.recs.length?`<p class="sum">${ST.recs.length} registro${ST.recs.length>1?'s':''} · ${CLS.filter(([k])=>c[k].length).map(([k,l])=>`${c[k].length} ${l.toLowerCase()}`).join(' · ')}</p>`:'<p class="sum">Nenhum registro ainda. Abra um item e toque em “Registrar observação”.</p>';
- CLS.forEach(([k,l])=>{if(!c[k].length)return;h+=`<div class="gh"><i class="dot c-${k}"></i>${l}</div>`+c[k].map(r=>`<button type="button" class="rc" data-edit="${r.id}"><b>${esc(label(r.item))}</b><small>${esc(where(r.item))}${r.follow?' · requer acompanhamento':''}</small>${r.desc?`<p>${esc(r.desc)}</p>`:''}${r.loc?`<p><span style="color:var(--mute)">Local:</span> ${esc(r.loc)}</p>`:''}${r.rec?`<p><span style="color:var(--mute)">Orientação:</span> ${esc(r.rec)}</p>`:''}${r.resp?`<p><span style="color:var(--mute)">Responsável:</span> ${esc(r.resp)}</p>`:''}${phs(r).length?`<div class="rph">${phs(r).map((u,i)=>`<img src="${esc(u)}" alt="Foto ${i+1} do registro" loading="lazy">`).join('')}</div>`:''}</button>`).join('')});
+ CLS.forEach(([k,l])=>{if(!c[k].length)return;h+=`<div class="gh"><i class="dot c-${k}"></i>${l}</div>`+c[k].map(r=>`<button type="button" class="rc" data-edit="${r.id}"><b>${esc(label(r.item))}</b><small>${esc(where(r.item))}${r.follow?' · requer acompanhamento':''}</small>${r.desc?`<p>${esc(r.desc)}</p>`:''}${r.loc?`<p><span style="color:var(--mute)">Local:</span> ${esc(r.loc)}</p>`:''}${r.rec?`<p><span style="color:var(--mute)">Orientação:</span> ${esc(r.rec)}</p>`:''}${r.resp?`<p><span style="color:var(--mute)">Responsável:</span> ${esc(r.resp)}</p>`:''}${phs(r).length?`<div class="rph">${phs(r).map((u,i)=>`<img src="${esc(psrc(u))}" alt="Foto ${i+1} do registro" loading="lazy">`).join('')}</div>`:''}</button>`).join('')});
  $('pbody').innerHTML=h;$('cnt').textContent=ST.recs.length||'';
 }
 const fmtD=d=>d?d.split('-').reverse().join('/'):'sem data';
@@ -1018,7 +1020,7 @@ function form(item,rid){
  $('resps').innerHTML=[...new Set(ST.recs.map(x=>x.resp).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
  openD($('dlg'));
 }
-function showPh(){$('f-phs').innerHTML=ph.map((u,i)=>`<figure><img src="${esc(u)}" alt="Foto ${i+1}"><button type="button" class="phx" data-phx="${i}" aria-label="Remover foto ${i+1}">×</button></figure>`).join('')}
+function showPh(){$('f-phs').innerHTML=ph.map((u,i)=>`<figure><img src="${esc(psrc(u))}" alt="Foto ${i+1}"><button type="button" class="phx" data-phx="${i}" aria-label="Remover foto ${i+1}">×</button></figure>`).join('')}
 $('cls').addEventListener('click',e=>{const b=e.target.closest('.co');if(!b)return;cc=b.dataset.cls;[...$('cls').children].forEach(x=>x.setAttribute('aria-pressed',x===b))});
 const rdImg=f=>new Promise(ok=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,1000/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.62))};img.onerror=()=>{URL.revokeObjectURL(u);ok(null)};img.src=u});
 $('f-ph').addEventListener('change',async e=>{const fs=[...e.target.files],a=ph;e.target.value='';if(!fs.length)return;
@@ -1075,6 +1077,7 @@ async function saveFile(blob,nm,msg){
  dlFile(blob,nm);if(msg)toast(msg);return true;
 }
 /* ---------- relatório PDF ---------- */
+const imgFmt=d=>/^data:image\/png/.test(d)?'PNG':/^data:image\/webp/.test(d)?'WEBP':'JPEG';
 const PC={pos:[47,106,84],mel:[46,91,140],ate:[148,112,31],des:[154,58,47],na:[138,145,156]};
 const fix=t=>String(t??'').replace(/↔/g,'<->').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x00-\xFF€‚ƒ„…†‡ˆ‰Š‹ŒŽ•–—˜™š›œžŸ]/g,'');
 async function pdf(o){
@@ -1130,7 +1133,7 @@ async function pdf(o){
    const f=[['SITUAÇÃO',r.desc],['LOCAL',r.loc],['ORIENTAÇÃO',r.rec],['RESPONSÁVEL',r.resp]].filter(x=>x[1]);
    for(const [a,b] of f){doc.setFont('helvetica','normal');doc.setFontSize(9.5);const ls=doc.splitTextToSize(fix(b),CW-FX);need(ls.length*4.6);doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...MUTE);doc.text(fix(a),M+6,y+3.6);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(...INK);ls.forEach((ln,i)=>doc.text(ln,M+FX,y+3.6+i*4.6));y+=ls.length*4.6+0.8}
    if(r.follow){need(8);doc.setFillColor(250,240,214);doc.roundedRect(M+FX,y+0.5,50,5.6,1.4,1.4,'F');doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...PC.ate);doc.text('REQUER ACOMPANHAMENTO',M+FX+3,y+4.3);y+=8}
-   for(const row of phRows(r)){const rh=Math.max(...row.map(x=>x[2]));need(rh+3);row.forEach(([d,w,h],i)=>{const x=M+FX+i*(PW+PG);try{doc.addImage(d,'JPEG',x,y+1,w,h);doc.setDrawColor(...LINE);doc.rect(x,y+1,w,h)}catch(e){}});y+=rh+3}
+   for(const row of phRows(r)){const rh=Math.max(...row.map(x=>x[2]));need(rh+3);row.forEach(([d,w,h],i)=>{const x=M+FX+i*(PW+PG);try{doc.addImage(d,imgFmt(d),x,y+1,w,h);doc.setDrawColor(...LINE);doc.rect(x,y+1,w,h)}catch(e){}});y+=rh+3}
    y+=3;need(4);doc.setDrawColor(...LINE);doc.line(M,y,W-M,y);y+=5;
   }
   y+=3;
@@ -1232,7 +1235,7 @@ async function pdfS(o){
    fl.forEach(([a,l])=>{need(l.length*4.8+2);doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...PC[k]);doc.text(fix(a.toUpperCase()),M+6,y+3.4);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...INK);l.forEach((ln,j)=>doc.text(ln,M+34,y+3.4+j*4.8));y+=l.length*4.8+1.5});
    if(r.follow){need(7);doc.setFillColor(250,240,214);doc.roundedRect(M+6,y+0.5,46,5.4,1.4,1.4,'F');doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...PC.ate);doc.text('REQUER ACOMPANHAMENTO',M+9,y+4.2);y+=7}
    if(prow.length)y+=2;
-   prow.forEach(rw=>{const rh=Math.max(...rw.map(x=>x[2]));need(rh+4);let x=M+6;rw.forEach(([d,w,h])=>{try{doc.addImage(d,'JPEG',x,y,w,h);doc.setDrawColor(...LINE);doc.rect(x,y,w,h)}catch(e){}x+=w+4});y+=rh+4});
+   prow.forEach(rw=>{const rh=Math.max(...rw.map(x=>x[2]));need(rh+4);let x=M+6;rw.forEach(([d,w,h])=>{try{doc.addImage(d,imgFmt(d),x,y,w,h);doc.setDrawColor(...LINE);doc.rect(x,y,w,h)}catch(e){}x+=w+4});y+=rh+4});
    if(phs(r).length>MXP){doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...MUTE);doc.text(fix(`+ ${phs(r).length-MXP} foto(s) no relatório completo`),M+6,y+3);y+=5}
    y+=3;
    if(p0===doc.getNumberOfPages()){doc.setFillColor(...PC[k]);doc.rect(M,y0+2,1.4,y-y0-4,'F')}
@@ -1381,7 +1384,7 @@ async function syncNow(){
 }
 async function pdfPhotos(o){
  const recs=await Promise.all(o.recs.map(async r=>{const a=phs(r);if(!a.length)return r;
-  const b=await Promise.all(a.map(async u=>{if(isData(u))return u;try{const bl=await (await fetch('/api/img?u='+encodeURIComponent(u))).blob();return await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(bl)})}catch(e){return null}}));
+  const b=await Promise.all(a.map(async u=>{if(isData(u))return u;try{const rs=await fetch('/api/img?u='+encodeURIComponent(u));if(!rs.ok)return null;const bl=await rs.blob();if(!/^image\//.test(bl.type))return null;return await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(bl)})}catch(e){return null}}));
   const f=b.filter(Boolean);return {...r,photos:f,photo:f[0]||null}}));
  return {...o,recs};
 }
