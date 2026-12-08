@@ -207,7 +207,7 @@ main{padding-block:4px calc(var(--nav) + var(--sab) + 32px)}
 .pf{background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + var(--sab));display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pf .sp{display:none}
 .pf .btn,.pf .lnk{display:flex!important;align-items:center;justify-content:center;min-height:46px;border-radius:12px;background:var(--soft);border:0;font-size:14.5px;padding:0 10px;text-align:center}
-.pf .btn.pri{grid-column:1/-1;background:var(--pri);color:#fff}
+.pf .btn.pri{background:var(--pri);color:#fff}.pf .btn.sim{background:var(--accbg);color:var(--acc)}
 .pf .lnk.d{background:var(--desbg)}
 .sum{font-size:14px;color:var(--mute);padding:10px 2px 4px;margin:0}
 .gh{font-size:13px;font-weight:600;margin:18px 2px 8px;display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
@@ -271,6 +271,87 @@ summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-heigh
  .fh::before{display:none}.fh{padding-top:18px}
  .pt{font-size:32px}
 }
+/* ---------- computador (tela larga): menu lateral, checklist em duas colunas, painel em grade e tabela ---------- */
+.lb{display:none}
+@media(max-width:1023.98px){.dk{display:none!important}}
+@media(min-width:1024px){
+ :root{--side:240px}
+ body{padding-left:var(--side)}
+ header{margin-left:calc(-1*var(--side))}
+ header .w{max-width:none;padding-inline:20px 24px}
+ /* menu lateral no lugar da barra inferior */
+ .bnav{top:calc(56px + var(--sat));right:auto;width:var(--side);border-top:0;border-right:1px solid var(--line);background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;padding:16px 12px;display:flex;flex-direction:column;overflow:auto}
+ .tabs{display:flex;flex-direction:column;gap:2px;height:auto;max-width:none;margin:0}
+ .nb{flex-direction:row;justify-content:flex-start;gap:10px;font-size:14.5px;min-height:46px;padding:0 10px 0 4px;border-radius:12px;width:100%;text-align:left}
+ .nb .pill{width:42px;height:32px}
+ .nb#tabB{margin-top:14px;border-top:1px solid var(--line);border-radius:0 0 12px 12px;padding-top:14px;min-height:60px}
+ .nb #cnt,.nb #mcnt{position:static;margin-left:auto;border:0}
+ .tab[aria-selected=true],.nb[aria-current=page]{background:var(--accbg)}
+ .tab[aria-selected=true] .pill,.nb[aria-current=page] .pill{background:none}
+ .vmon .tab[aria-selected=true]{background:none}
+ .keys{margin:auto 4px 0;padding-top:18px;font-size:12px;color:var(--mute);display:flex!important;flex-direction:column;gap:5px;line-height:1.3}
+ .keys b{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+ kbd{font:600 11px/1 var(--f);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:2px 5px;margin-right:3px;background:var(--soft);color:var(--ink)}
+ main,.start,.mon{padding-bottom:48px}
+ .toast{bottom:24px;left:calc(50% + var(--side)/2)}
+ @media(hover:hover){.nb:hover,.ih:hover,.sh:hover,button.rc:hover,.mine button:hover{background:var(--soft)}.mc:hover,.kpi:hover{border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}}
+ .ih[aria-expanded=true]{box-shadow:inset 3px 0 0 var(--acc)}
+ /* fotos maiores */
+ .rph img{width:132px;height:132px;cursor:zoom-in}
+ .phs img{height:110px;max-width:170px;cursor:zoom-in}
+ /* monitorias: painel em grade */
+ .mon{max-width:1560px;padding-inline:24px}
+ .mseg{margin:0 0 0 auto;width:320px;flex:none}
+ .kpis{grid-template-columns:repeat(4,1fr);gap:12px}
+ .kpi{padding:16px 18px}.kpi b{font-size:32px}
+ .mgrid{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:28px;align-items:start}
+ .mgrid.one{grid-template-columns:1fr}
+ .mcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+ .mcards .mc{margin:0}
+ /* tabela de visitas */
+ .tflt{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0 12px}
+ .tflt input,.tflt select{border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--card);min-height:42px;font-size:15px}
+ .tflt input{flex:1 1 280px;max-width:420px}
+ .tflt input:focus,.tflt select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px var(--accbg)}
+ .tflt .tn{margin-left:auto;color:var(--mute);font-size:13.5px}
+ .tw{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:auto}
+ .tbl{width:100%;border-collapse:collapse;font-size:14px}
+ .tbl th{position:sticky;top:0;background:var(--soft);text-align:left;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);white-space:nowrap;padding:0;border-bottom:1px solid var(--line)}
+ .tbl th button{display:flex;align-items:center;gap:4px;width:100%;padding:11px 8px;text-transform:inherit;letter-spacing:inherit;font-weight:inherit;font-size:inherit;color:inherit}
+ .tbl th button:hover{color:var(--ink)}
+ .tbl th[aria-sort] button{color:var(--ink)}
+ .tbl th.n button{justify-content:flex-end}
+ .tbl td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+ .tbl tr:last-child td{border-bottom:0}
+ .tbl tbody tr:hover td{background:color-mix(in srgb,var(--soft) 60%,transparent)}
+ .tbl td.n{text-align:right;font-variant-numeric:tabular-nums}
+ .tbl td.o{min-width:190px}.tbl td.o b{display:block;font-weight:600}
+ .tbl td{white-space:nowrap}.tbl td.o{white-space:normal}
+ .tbl td.o .tag{font-size:11px;font-weight:600;background:var(--accbg);color:var(--acc);border-radius:6px;padding:1px 6px;margin-left:6px}
+ .tbl .z{color:var(--mute)}
+ .tbl .sbar{width:90px;height:6px;margin:0}
+ .tsit{display:flex;align-items:center;gap:10px;margin-top:5px}
+ .tsit .chip{white-space:nowrap}
+ .tup{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+ .tbl .acts{display:flex;gap:0;justify-content:flex-end;white-space:nowrap}
+ .tbl .acts .lnk{font-size:13.5px;min-height:32px;padding:0 7px;border-radius:8px}
+ .tbl .acts .lnk:hover{background:var(--soft)}
+ .tbl td:last-child,.tbl th:last-child{position:sticky;right:0;background:var(--card);box-shadow:-8px 0 12px -10px rgba(10,20,40,.25)}
+ .tbl th:last-child{background:var(--soft)}
+ .tbl tfoot td:last-child{background:var(--soft)}
+ .tbl td.o{min-width:180px}
+ .chip.ok{background:var(--ld1);color:var(--pos)}
+ .tbl tfoot td{background:var(--soft);font-weight:600;border-top:1px solid var(--line)}
+ /* foto ampliada */
+ .lb{position:fixed;inset:0;z-index:80;background:rgba(6,12,24,.88);display:grid;place-items:center;padding:48px 72px}
+ .lb[hidden]{display:none}
+ .lb img{max-width:100%;max-height:calc(100dvh - 96px);border-radius:10px;box-shadow:0 10px 50px rgba(0,0,0,.5);object-fit:contain}
+ .lbb{position:absolute;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:34px;line-height:1}
+ .lbb:hover{background:rgba(255,255,255,.24)}
+ .lbp{left:16px;top:50%;transform:translateY(-50%)}.lbn{right:16px;top:50%;transform:translateY(-50%)}
+ .lbx{top:16px;right:16px;font-size:30px}
+ .lbc{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);color:#fff;font-size:14px;opacity:.8}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -302,7 +383,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-heigh
 </div>
 
 <section id="mon" class="w mon" hidden>
-  <div class="hero"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><div><h1>Monitorias em andamento</h1><p class="lead">Visitas abertas por toda a equipe, atualizadas a cada sincronização.</p></div></div>
+  <div class="hero"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><div><h1 id="monT">Monitorias em andamento</h1><p class="lead" id="monL">Visitas abertas por toda a equipe, atualizadas a cada sincronização.</p></div><div class="seg mseg dk" id="mseg"><button type="button" class="vg" data-mt="dash" aria-pressed="true">Painel</button><button type="button" class="vg" data-mt="tab" aria-pressed="false">Tabela de visitas</button></div></div>
   <div id="monBody"></div>
 </section>
 <nav class="bnav"><div class="tabs" role="tablist">
@@ -312,13 +393,15 @@ summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-heigh
  <button class="nb tab" role="tab" data-v="S" type="button"><span class="pill"><svg class="i" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4Z"/></svg></span>Serviços</button>
  <button class="nb" id="openP" type="button"><span class="pill"><svg class="i" viewBox="0 0 24 24"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M8 11h8M8 15h5"/></svg></span>Esse registro<i id="cnt">0</i></button>
  <button class="nb" id="monB" type="button"><span class="pill"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>Monitorias<i id="mcnt"></i></button>
-</div></nav>
+ <button class="nb dk" id="tabB" type="button"><span class="pill"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M9 9v11"/></svg></span>Todas as visitas</button>
+ <button class="nb dk" id="cad2B" type="button"><span class="pill"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 14.3a5 5 0 0 1 3 4.7"/></svg></span>Obras e responsáveis</button>
+</div><p class="keys dk"><b>Atalhos</b><span><kbd>/</kbd> buscar</span><span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> salvar</span><span><kbd>Esc</kbd> fechar</span></p></nav>
 
 <div class="scrim" id="scrim" hidden></div>
 <aside class="pan" id="pan" hidden aria-label="Registros da visita">
  <div class="ph"><h2 id="ptitle">Registros da visita</h2><button class="x" id="closeP" type="button" aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
  <div class="pb" id="pbody"></div>
- <div class="pf" id="pfCur"><button class="btn pri" id="pdfB" type="button">Relatório PDF</button><button class="lnk" id="copy" type="button">Copiar texto</button><button class="lnk" id="gen" type="button">+ Observação geral</button><span class="sp"></span><button class="lnk" id="histB" type="button">Visitas anteriores</button><button class="lnk d" id="newv" type="button">Encerrar visita</button></div>
+ <div class="pf" id="pfCur"><button class="btn pri" id="pdfB" type="button">Relatório completo</button><button class="btn sim" id="pdfSB" type="button">Relatório simplificado</button><button class="lnk" id="copy" type="button">Copiar texto</button><button class="lnk" id="gen" type="button">+ Observação geral</button><span class="sp"></span><button class="lnk" id="histB" type="button">Visitas anteriores</button><button class="lnk d" id="newv" type="button">Encerrar visita</button></div>
  <div class="pf" id="pfHist" hidden><button class="btn pri" id="bkSave" type="button">Salvar cópia de segurança</button><button class="lnk" id="backB" type="button">‹ Voltar</button><span class="sp"></span><label class="lnk" for="bkLoad" style="cursor:pointer">Restaurar cópia<input type="file" id="bkLoad" accept=".json,application/json" hidden></label></div>
 </aside>
 
@@ -350,6 +433,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-heigh
 <dialog id="cdlg"><div class="fh"><h3 id="ct"></h3><p id="cp"></p></div><div class="ff"><span class="sp"></span><button class="btn" id="cn" type="button">Cancelar</button><button class="btn pri" id="cy" type="button">Confirmar</button></div></dialog>
 <datalist id="locs"></datalist><datalist id="resps"></datalist>
 <div class="toast" id="toast" hidden></div>
+<div class="lb" id="lb" hidden role="dialog" aria-label="Foto ampliada"><img id="lbImg" alt=""><button type="button" class="lbb lbp" id="lbP" aria-label="Foto anterior">‹</button><button type="button" class="lbb lbn" id="lbN" aria-label="Próxima foto">›</button><button type="button" class="lbb lbx" id="lbX" aria-label="Fechar">×</button><span class="lbc" id="lbC"></span></div>
 <script>/** @license
  *
  * jsPDF - PDF Document creation from JavaScript
@@ -775,8 +859,14 @@ const MAXPH=10,isData=u=>String(u).startsWith('data:');
 /* fotos de um registro: lista em r.photos (r.photo = 1ª foto, mantido para versões antigas e para o banco) */
 const phs=r=>Array.isArray(r?.photos)?r.photos.filter(Boolean):(r?.photo?[r.photo]:[]);
 const setPhs=(r,a)=>{r.photos=a;r.photo=a[0]||null};
+/* fotos antigas (Vercel Blob) são exibidas pelo próprio domínio, que tem acesso ao armazenamento */
+const psrc=u=>/^https:\/\/[^/]+\.blob\.vercel-storage\.com\//.test(u)&&CAN?'/api/img?u='+encodeURIComponent(u):u;
 const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,2400)};
 const chev='<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 3 5 5-5 5"/></svg>';
+/* computador: tela larga ativa o layout com menu lateral e coluna de detalhes */
+const DK=matchMedia('(min-width:1024px)');
+const dlOf=(f,it)=>{if(f==='S'||f==='H')return `${f==='H'?'':`<dt>Categoria</dt><dd>${esc(it.cat)}</dd>`}<dt>Método</dt><dd>${esc(it.m)}</dd><dt>Tolerância</dt><dd>${esc(it.tol)}</dd>${f==='H'?'':`<dt>Perguntas à equipe</dt><dd>${esc(it.q)}</dd><dt>Origem / referência</dt><dd>${esc(it.org)}</dd>`}`;
+return it.x?(it.x).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join(''):`<dt>Como verificar</dt><dd>${esc(it.h)}</dd>${it.q?`<dt>Perguntas à equipe</dt><dd>${esc(it.q)}</dd>`:''}${it.lem?`<dt>Lembrar</dt><dd><ul class="lem">${it.lem.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></dd>`:''}${it.obs?`<dt>Obs.</dt><dd>${esc(it.obs)}</dd>`:''}`};
 /* numeração sequencial das seções e itens visíveis */
 const ORD=c=>c.it.map((it,ii)=>({it,ii})).sort((a,b)=>(a.it.ord??0)-(b.it.ord??0)||a.ii-b.ii);
 [D.esc,D.cam].forEach(src=>{let k=0;src.forEach(c=>{if(c.off)return;k++;c.n=c.n.replace(/^\d+\./,k+'.');let j=0;ORD(c).forEach(({it})=>{if(it.off||it.hd)return;j++;it.num=`${k}.${j}`})})});
@@ -809,8 +899,8 @@ function render(){
    const rows=s.it.map((it,ii)=>{const id=`${V}${si+1}.${ii+1}`;
     if(q&&![s.hdr,it.num,it.cat,it.t,it.m,it.tol,it.q,it.org].join(' ').toLowerCase().includes(q))return '';
     const op=openIt===id;
-    return `<div class="it"><button type="button" class="ih" data-it="${id}" aria-expanded="${op}"><span class="num">${esc(it.num)}</span><span class="tx"><b>${esc(it.t)}${dots(id)}</b><em>${esc(it.m)} · <strong>${esc(it.tol)}</strong></em></span></button>
-    ${op?`<div class="more"><dl>${V==='H'?'':`<dt>Categoria</dt><dd>${esc(it.cat)}</dd>`}<dt>Método</dt><dd>${esc(it.m)}</dd><dt>Tolerância</dt><dd>${esc(it.tol)}</dd>${V==='H'?'':`<dt>Perguntas à equipe</dt><dd>${esc(it.q)}</dd><dt>Origem / referência</dt><dd>${esc(it.org)}</dd>`}</dl>${mine(id)}<button type="button" class="regl" data-reg="${id}">+ Registrar observação</button></div>`:''}</div>`}).join('');
+    return `<div class="it"><button type="button" class="ih" data-it="${id}" aria-expanded="${openIt===id}"><span class="num">${esc(it.num)}</span><span class="tx"><b>${esc(it.t)}${dots(id)}</b><em>${esc(it.m)} · <strong>${esc(it.tol)}</strong></em></span></button>
+    ${op?`<div class="more"><dl>${dlOf(V,it)}</dl>${mine(id)}<button type="button" class="regl" data-reg="${id}">+ Registrar observação</button></div>`:''}</div>`}).join('');
    if(q&&!rows)return;
    const k=V+si,ex=open[k]||!!q,n=ST.recs.filter(r=>r.item===V+(si+1)||r.item.startsWith(V+(si+1)+'.')).length;
    h+=`<div class="sec"><button type="button" class="sh" data-sec="${k}" aria-expanded="${ex}">${chev}<span>${s.code?esc(s.code)+'. ':''}${esc(s.n)}${q&&s.v?` <small>${s.v}</small>`:''}</span><span class="n">${s.it.length} ${s.it.length>1?'itens':'item'}${n?' · '+n+' reg.':''}</span></button>
@@ -826,9 +916,8 @@ function render(){
    if(it.hd||it.off)return '';
    const xs=(it.x||[]).map(a=>a.join(' ')).join(' ')+' '+(it.lem||[]).join(' ');
    if(q&&![c.n,it.num,it.t,it.h,it.q,xs].join(' ').toLowerCase().includes(q))return '';
-   const op=openIt===id,pv=it.h||it.pv||'';
-   const dl=it.x?(it.x).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join(''):`<dt>Como verificar</dt><dd>${esc(it.h)}</dd>${it.q?`<dt>Perguntas à equipe</dt><dd>${esc(it.q)}</dd>`:''}${it.lem?`<dt>Lembrar</dt><dd><ul class="lem">${it.lem.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></dd>`:''}${it.obs?`<dt>Obs.</dt><dd>${esc(it.obs)}</dd>`:''}`;
-   return `<div class="it"><button type="button" class="ih" data-it="${id}" aria-expanded="${op}"><span class="num">${esc(it.num)}</span><span class="tx"><b>${esc(it.t)}${dots(id)}</b>${op?'':`<em>${esc(pv)}</em>`}</span></button>
+   const op=openIt===id,pv=it.h||it.pv||'',dl=op?dlOf(V,it):'';
+   return `<div class="it"><button type="button" class="ih" data-it="${id}" aria-expanded="${openIt===id}"><span class="num">${esc(it.num)}</span><span class="tx"><b>${esc(it.t)}${dots(id)}</b>${op?'':`<em>${esc(pv)}</em>`}</span></button>
    ${op?`<div class="more"><dl>${dl}</dl>${mine(id)}<button type="button" class="regl" data-reg="${id}">+ Registrar observação</button></div>`:''}</div>`}).join('');
   if(q&&!rows)return;
   const k=V+ci,ex=open[k]||!!q,n=c.it.filter((_,ii)=>recsOf(`${V}${ci+1}.${ii+1}`).length).length,ni=c.it.filter(i=>!i.hd&&!i.off).length;
@@ -843,7 +932,7 @@ function panel(){
  if(PM==='hist'){hist();return}
  const c={};CLS.forEach(([k])=>c[k]=ST.recs.filter(r=>r.cls===k));
  let h=ST.recs.length?`<p class="sum">${ST.recs.length} registro${ST.recs.length>1?'s':''} · ${CLS.filter(([k])=>c[k].length).map(([k,l])=>`${c[k].length} ${l.toLowerCase()}`).join(' · ')}</p>`:'<p class="sum">Nenhum registro ainda. Abra um item e toque em “Registrar observação”.</p>';
- CLS.forEach(([k,l])=>{if(!c[k].length)return;h+=`<div class="gh"><i class="dot c-${k}"></i>${l}</div>`+c[k].map(r=>`<button type="button" class="rc" data-edit="${r.id}"><b>${esc(label(r.item))}</b><small>${esc(where(r.item))}${r.follow?' · requer acompanhamento':''}</small>${r.desc?`<p>${esc(r.desc)}</p>`:''}${r.loc?`<p><span style="color:var(--mute)">Local:</span> ${esc(r.loc)}</p>`:''}${r.rec?`<p><span style="color:var(--mute)">Orientação:</span> ${esc(r.rec)}</p>`:''}${r.resp?`<p><span style="color:var(--mute)">Responsável:</span> ${esc(r.resp)}</p>`:''}${phs(r).length?`<div class="rph">${phs(r).map((u,i)=>`<img src="${esc(u)}" alt="Foto ${i+1} do registro" loading="lazy">`).join('')}</div>`:''}</button>`).join('')});
+ CLS.forEach(([k,l])=>{if(!c[k].length)return;h+=`<div class="gh"><i class="dot c-${k}"></i>${l}</div>`+c[k].map(r=>`<button type="button" class="rc" data-edit="${r.id}"><b>${esc(label(r.item))}</b><small>${esc(where(r.item))}${r.follow?' · requer acompanhamento':''}</small>${r.desc?`<p>${esc(r.desc)}</p>`:''}${r.loc?`<p><span style="color:var(--mute)">Local:</span> ${esc(r.loc)}</p>`:''}${r.rec?`<p><span style="color:var(--mute)">Orientação:</span> ${esc(r.rec)}</p>`:''}${r.resp?`<p><span style="color:var(--mute)">Responsável:</span> ${esc(r.resp)}</p>`:''}${phs(r).length?`<div class="rph">${phs(r).map((u,i)=>`<img src="${esc(psrc(u))}" alt="Foto ${i+1} do registro" loading="lazy">`).join('')}</div>`:''}</button>`).join('')});
  $('pbody').innerHTML=h;$('cnt').textContent=ST.recs.length||'';
 }
 const fmtD=d=>d?d.split('-').reverse().join('/'):'sem data';
@@ -852,14 +941,15 @@ function hist(){
  const info=`<p class="sum">${CAN?'As visitas da equipe são sincronizadas com o servidor sempre que há internet. ':''}${lb} A cópia guarda a visita atual e todas as visitas anteriores, com fotos, num arquivo que você pode restaurar em qualquer aparelho.</p>`;
  const ON=h=>h.visit.obra||'Obra não informada',ob={};ST.hist.forEach(h=>ob[ON(h)]=(ob[ON(h)]||0)+1);if(HF&&!ob[HF])HF='';
  const flt=Object.keys(ob).length>1?`<select class="hf" id="hf" aria-label="Filtrar por obra"><option value="">Todas as obras (${ST.hist.length})</option>${Object.keys(ob).sort((a,b)=>a.localeCompare(b,'pt-BR')).map(k=>`<option value="${esc(k)}"${k===HF?' selected':''}>${esc(k)} (${ob[k]})</option>`).join('')}</select>`:'';
- $('pbody').innerHTML=info+flt+(ST.hist.length?ST.hist.filter(h=>!HF||ON(h)===HF).sort((a,b)=>(b.closed||b.visit.mt||0)-(a.closed||a.visit.mt||0)).map(h=>`<div class="rc" style="cursor:default"><b>${esc(h.visit.obra||'Obra não informada')}</b><small>${fmtD(h.visit.data)} · ${h.recs.length} registro${h.recs.length!==1?'s':''} · ${h.closed?'encerrada em '+new Date(h.closed).toLocaleDateString('pt-BR'):'em andamento'}</small><div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:4px"><button type="button" class="lnk" data-hpdf="${h.id}">PDF</button><button type="button" class="lnk" data-hcopy="${h.id}">Copiar</button><button type="button" class="lnk" data-hopen="${h.id}">${h.closed?'Reabrir':'Abrir'}</button>${h.closed?'':`<button type="button" class="lnk" data-hclose="${h.id}">Encerrar</button>`}<button type="button" class="lnk d" data-hdel="${h.id}">Excluir</button></div></div>`).join(''):'<p class="sum">Nenhuma outra visita ainda. Ao tocar em “Encerrar visita”, ela fica salva aqui.</p>');
+ $('pbody').innerHTML=info+flt+(ST.hist.length?ST.hist.filter(h=>!HF||ON(h)===HF).sort((a,b)=>(b.closed||b.visit.mt||0)-(a.closed||a.visit.mt||0)).map(h=>`<div class="rc" style="cursor:default"><b>${esc(h.visit.obra||'Obra não informada')}</b><small>${fmtD(h.visit.data)} · ${h.recs.length} registro${h.recs.length!==1?'s':''} · ${h.closed?'encerrada em '+new Date(h.closed).toLocaleDateString('pt-BR'):'em andamento'}</small><div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:4px"><button type="button" class="lnk" data-hpdf="${h.id}">PDF completo</button><button type="button" class="lnk" data-hsim="${h.id}">PDF simplificado</button><button type="button" class="lnk" data-hcopy="${h.id}">Copiar</button><button type="button" class="lnk" data-hopen="${h.id}">${h.closed?'Reabrir':'Abrir'}</button>${h.closed?'':`<button type="button" class="lnk" data-hclose="${h.id}">Encerrar</button>`}<button type="button" class="lnk d" data-hdel="${h.id}">Excluir</button></div></div>`).join(''):'<p class="sum">Nenhuma outra visita ainda. Ao tocar em “Encerrar visita”, ela fica salva aqui.</p>');
 }
 const hasCur=()=>ST.recs.length||ST.visit.obra;
 function archive(keepOpen){if(!ST.visit.vid)ST.visit.vid=nid();ST.hist=ST.hist.filter(h=>h.visit.vid!==ST.visit.vid);ST.hist.push({id:ST.visit.vid,visit:{...ST.visit,mt:Date.now()},recs:ST.recs,closed:keepOpen?null:Date.now()});ST.visit={obra:'',data:'',resp:'',acomp:''};ST.recs=[];ST.started=false}
 function syncVisit(){const v=ST.visit;$('vsum').innerHTML=`<b>${esc(v.obra||'Obra não informada')}</b><span>${fmtD(v.data)}${v.resp?' · '+esc(v.resp):''}</span><u>Editar</u>`;screen()}
 let MON=false;
 function screen(){const was=$('start').hidden;$('s-go').textContent=ST.recs.length?'Continuar visita':'Iniciar visita';document.querySelector('#start h1').textContent=ST.recs.length?'Dados da visita':'Nova visita';$('start').hidden=!!ST.started||MON;$('app').hidden=!ST.started||MON;$('mon').hidden=!MON;$('openP').hidden=!ST.started;document.querySelectorAll('.tab').forEach(t=>t.hidden=!ST.started);$('visB').hidden=!!ST.started;document.body.classList.toggle('vmon',MON);
- $('monB').toggleAttribute('aria-current',MON);if(MON)$('monB').setAttribute('aria-current','page');$('visB').toggleAttribute('aria-current',!MON);if(!MON)$('visB').setAttribute('aria-current','page');dash();
+ $('monB').toggleAttribute('aria-current',MON);if(MON)$('monB').setAttribute('aria-current','page');$('visB').toggleAttribute('aria-current',!MON);if(!MON)$('visB').setAttribute('aria-current','page');
+ const tb=MON&&MT==='tab'&&DK.matches;$('tabB').toggleAttribute('aria-current',tb);if(tb){$('tabB').setAttribute('aria-current','page');$('monB').removeAttribute('aria-current')}dash();
  if(!ST.started){const v=ST.visit;if(was){$('s-obra').value=v.obra||'';$('s-data').value=v.data||new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);$('s-resp').value=v.resp||ST.lastResp||(ST.hist.length?ST.hist[ST.hist.length-1].visit.resp||'':'');$('s-acomp').value=v.acomp||'';}
   const all=[ST.visit,...ST.hist.map(h=>h.visit)];$('obras').innerHTML=[...new Set(all.map(x=>x.obra).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');$('resps2').innerHTML=[...new Set(all.map(x=>x.resp).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
   $('s-hist').textContent=ST.hist.length?`Visitas anteriores (${ST.hist.length})`:'';$('s-hist').hidden=!ST.hist.length}}
@@ -872,21 +962,42 @@ const SHORT={des:['desvio','desvios'],mel:['melhoria','melhorias'],pos:['positiv
 const nCls=(recs,k)=>recs.filter(r=>r.cls===k).length;
 const sbar=(recs,sm)=>{const n=recs.length;return `<div class="sbar${sm?' sm':''}" role="img" aria-label="${KORD.map(k=>`${nCls(recs,k)} ${esc(CN[k])}`).join(', ')}">${n?KORD.map(k=>{const c=nCls(recs,k);return c?`<i class="c-${k}" style="flex:${c}" title="${esc(CN[k])}: ${c} (${Math.round(c*100/n)}%)"></i>`:''}).join(''):''}</div>`};
 /* tela de monitorias: totais, ranking das obras com mais desvios + melhorias e cartões das visitas em andamento */
+let MT='dash',TS={k:'upd',d:-1};
 function dash(){const a=ongoing(),el=$('monBody');$('mcnt').textContent=a.length||'';if(!MON)return;
- const fin=ST.hist.filter(h=>h.closed).length;
- let h=`<div class="kpis"><div class="kpi"><b>${a.length}</b><span>monitoria${a.length!==1?'s':''} em andamento</span></div><div class="kpi"><b>${fin}</b><span>monitoria${fin!==1?'s':''} finalizada${fin!==1?'s':''}</span></div></div>`;
+ const tb=MT==='tab'&&DK.matches;$('monT').textContent=tb?'Todas as visitas':'Monitorias em andamento';$('monL').textContent=tb?'Visitas em andamento e encerradas, deste aparelho e da equipe. Clique no título de uma coluna para ordenar.':'Visitas abertas por toda a equipe, atualizadas a cada sincronização.';
+ $('mseg').querySelectorAll('[data-mt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mt===(tb?'tab':'dash')));
+ if(tb){tabV();return}
+ const fin=ST.hist.filter(h=>h.closed).length,ar=a.flatMap(o=>o.recs),nd=nCls(ar,'des'),nf=ar.filter(r=>r.follow).length;
+ let h=`<div class="kpis"><div class="kpi"><b>${a.length}</b><span>monitoria${a.length!==1?'s':''} em andamento</span></div><div class="kpi"><b>${fin}</b><span>monitoria${fin!==1?'s':''} finalizada${fin!==1?'s':''}</span></div><div class="kpi dk"><b>${nd}</b><span><i class="dot c-des"></i>desvio${nd!==1?'s':''} nas visitas em andamento</span></div><div class="kpi dk"><b>${nf}</b><span>registro${nf!==1?'s':''} que requer${nf!==1?'em':''} acompanhamento</span></div></div>`;
  if(!a.length){el.innerHTML=h+'<p class="sum" style="margin-top:16px">Nenhuma monitoria em andamento. As visitas iniciadas neste ou em outros aparelhos aparecem aqui até serem encerradas.</p>';return}
  /* ranking por obra (soma das visitas em andamento da mesma obra) */
  const ob={};a.forEach(o=>{const k=o.visit.obra||'Obra não informada',x=ob[k]=ob[k]||{nm:k,des:0,mel:0};x.des+=nCls(o.recs,'des');x.mel+=nCls(o.recs,'mel')});
  const rk=Object.values(ob).filter(x=>x.des+x.mel).sort((x,y)=>(y.des+y.mel)-(x.des+x.mel)||y.des-x.des||x.nm.localeCompare(y.nm,'pt-BR')).slice(0,5);
+ h+=`<div class="mgrid${rk.length?'':' one'}">`;
  if(rk.length){const mx=rk[0].des+rk[0].mel;
-  h+=`<h2>Obras com mais desvios e melhorias</h2><ol class="rkc">${rk.map((x,i)=>{const t=x.des+x.mel,pos=rk.findIndex(y=>y.des+y.mel===t)+1;
-   return `<li><span class="p">${pos}º</span><b>${esc(x.nm)}</b><span class="t">${t}</span><div class="bw" role="img" aria-label="${x.des} desvios e ${x.mel} melhorias">${x.des?`<i class="c-des" style="width:${x.des*100/mx}%" title="Desvios: ${x.des}"></i>`:''}${x.mel?`<i class="c-mel" style="width:${x.mel*100/mx}%" title="Melhorias: ${x.mel}"></i>`:''}</div><div class="lg"><small><i class="dot c-des"></i>${x.des} ${SHORT.des[x.des!==1?1:0]}</small><small><i class="dot c-mel"></i>${x.mel} ${SHORT.mel[x.mel!==1?1:0]}</small></div></li>`}).join('')}</ol>`}
+  h+=`<div><h2>Obras com mais desvios e melhorias</h2><ol class="rkc">${rk.map((x,i)=>{const t=x.des+x.mel,pos=rk.findIndex(y=>y.des+y.mel===t)+1;
+   return `<li><span class="p">${pos}º</span><b>${esc(x.nm)}</b><span class="t">${t}</span><div class="bw" role="img" aria-label="${x.des} desvios e ${x.mel} melhorias">${x.des?`<i class="c-des" style="width:${x.des*100/mx}%" title="Desvios: ${x.des}"></i>`:''}${x.mel?`<i class="c-mel" style="width:${x.mel*100/mx}%" title="Melhorias: ${x.mel}"></i>`:''}</div><div class="lg"><small><i class="dot c-des"></i>${x.des} ${SHORT.des[x.des!==1?1:0]}</small><small><i class="dot c-mel"></i>${x.mel} ${SHORT.mel[x.mel!==1?1:0]}</small></div></li>`}).join('')}</ol></div>`}
  /* cartões das visitas em andamento */
- h+=`<h2>Visitas em andamento</h2>`+[...a].sort((x,y)=>updAt(y)-updAt(x)).map(o=>{const v=o.visit,m=o.recs.length,f=o.recs.filter(r=>r.follow).length,t=updAt(o),nm=v.obra||'Obra não informada';
+ h+=`<div><h2>Visitas em andamento</h2><div class="mcards">`+[...a].sort((x,y)=>updAt(y)-updAt(x)).map(o=>{const v=o.visit,m=o.recs.length,f=o.recs.filter(r=>r.follow).length,t=updAt(o),nm=v.obra||'Obra não informada';
   const st=m?KORD.map(k=>{const c=nCls(o.recs,k);return c?`<span><i class="dot c-${k}"></i>${c} ${SHORT[k][c>1?1:0]}</span>`:''}).join(''):'<span>Nenhum registro ainda</span>';
-  return `<div class="mc"><div class="mi"><b>${esc(nm)}${o.cur?'<span class="tag">aberta aqui</span>':''}</b><small>${fmtD(v.data)}${v.resp?' · '+esc(v.resp):''} · ${m} registro${m!==1?'s':''}${f?` · ${f} requer${f>1?'em':''} acompanhamento`:''}</small>${m?sbar(o.recs,1):''}<div class="st">${st}</div>${t?`<small>Atualizada em ${new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small>`:''}<div class="acts"><button type="button" class="lnk go" data-dgo="${esc(o.id)}">${o.cur?'Continuar visita':'Abrir visita'}</button><button type="button" class="lnk go" data-dclose="${esc(o.id)}">Encerrar</button></div></div><button type="button" class="rep" data-drep="${esc(o.id)}" title="Abrir relatório (PDF)" aria-label="Relatório PDF da visita: ${esc(nm)}">${icRep}PDF</button></div>`}).join('');
+  return `<div class="mc"><div class="mi"><b>${esc(nm)}${o.cur?'<span class="tag">aberta aqui</span>':''}</b><small>${fmtD(v.data)}${v.resp?' · '+esc(v.resp):''} · ${m} registro${m!==1?'s':''}${f?` · ${f} requer${f>1?'em':''} acompanhamento`:''}</small>${m?sbar(o.recs,1):''}<div class="st">${st}</div>${t?`<small>Atualizada em ${new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small>`:''}<div class="acts"><button type="button" class="lnk go" data-dgo="${esc(o.id)}">${o.cur?'Continuar visita':'Abrir visita'}</button><button type="button" class="lnk go" data-dsim="${esc(o.id)}">Resumo</button><button type="button" class="lnk go" data-dclose="${esc(o.id)}">Encerrar</button></div></div><button type="button" class="rep" data-drep="${esc(o.id)}" title="Abrir relatório (PDF)" aria-label="Relatório PDF da visita: ${esc(nm)}">${icRep}PDF</button></div>`}).join('')+'</div></div></div>';
  el.innerHTML=h}
+/* computador: tabela com todas as visitas (em andamento e encerradas), com busca, filtro e ordenação */
+function allV(){const a=[];if(ST.visit.vid&&hasCur())a.push({cur:true,id:ST.visit.vid,visit:ST.visit,recs:ST.recs,closed:null});ST.hist.forEach(h=>a.push({cur:false,id:h.id,visit:h.visit,recs:h.recs,closed:h.closed||null}));return a}
+const TCOL=[['obra','Obra'],['data','Data'],['resp','Responsável'],['n','Reg.',1],['des','Desv.',1],['mel','Melh.',1],['pos','Pos.',1],['fw','Acomp.',1]];
+function tabV(){const el=$('monBody');
+ if(!$('tq')){el.innerHTML=`<div class="tflt"><input type="search" id="tq" placeholder="Buscar por obra ou responsável" aria-label="Buscar visitas"><select id="tst" aria-label="Situação"><option value="">Todas as situações</option><option value="and">Em andamento</option><option value="enc">Encerradas</option></select><span class="tn" id="tn"></span></div><div class="tw"><table class="tbl"><thead><tr></tr></thead><tbody id="tbd"></tbody><tfoot id="tft"></tfoot></table></div>`}
+ el.querySelector('thead tr').innerHTML=TCOL.map(([k,l,n])=>`<th${n?' class="n"':''}${TS.k===k?` aria-sort="${TS.d>0?'ascending':'descending'}"`:''}><button type="button" data-tsort="${k}">${l}${TS.k===k?(TS.d>0?' ▲':' ▼'):''}</button></th>`).join('')+'<th></th>';
+ const q=norm($('tq').value),fs=$('tst').value;
+ const rows=allV().map(o=>({o,obra:o.visit.obra||'Obra não informada',data:o.visit.data||'',resp:o.visit.resp||'',st:o.closed?1:0,n:o.recs.length,des:nCls(o.recs,'des'),mel:nCls(o.recs,'mel'),pos:nCls(o.recs,'pos'),fw:o.recs.filter(r=>r.follow).length,upd:o.closed||updAt(o)}))
+  .filter(r=>(!q||norm(r.obra+' '+r.resp).includes(q))&&(!fs||(fs==='enc')===!!r.st));
+ const k=TS.k,txt=k==='obra'||k==='resp';
+ rows.sort((x,y)=>(txt?x[k].localeCompare(y[k],'pt-BR'):(x[k]>y[k])-(x[k]<y[k]))*TS.d||(y.upd-x.upd));
+ const nz=v=>v?v:'<span class="z">0</span>';
+ $('tbd').innerHTML=rows.map(r=>{const o=r.o,id=esc(o.id);return `<tr><td class="o"><b>${esc(r.obra)}${o.cur?'<span class="tag">aberta aqui</span>':''}</b><span class="tsit">${o.closed?`<span class="chip" title="Encerrada em ${new Date(o.closed).toLocaleDateString('pt-BR')}">Encerrada ${new Date(o.closed).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</span>`:'<span class="chip on">Em andamento</span>'}${r.n?sbar(o.recs,1):''}</span></td><td>${fmtD(r.data)}${r.upd?`<small class="tup">atualizada ${new Date(r.upd).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small>`:''}</td><td>${esc(r.resp)||'<span class="z">—</span>'}</td><td class="n">${nz(r.n)}</td><td class="n">${nz(r.des)}</td><td class="n">${nz(r.mel)}</td><td class="n">${nz(r.pos)}</td><td class="n">${nz(r.fw)}</td><td><div class="acts"><button type="button" class="lnk" data-tgo="${id}">${o.closed?'Reabrir':'Abrir'}</button><button type="button" class="lnk" data-tpdf="${id}">PDF</button><button type="button" class="lnk" data-tsim="${id}">Resumo</button>${o.closed?'':`<button type="button" class="lnk" data-tclose="${id}">Encerrar</button>`}</div></td></tr>`}).join('')||`<tr><td colspan="${TCOL.length+1}" class="z" style="text-align:center;padding:28px">${allV().length?'Nenhuma visita encontrada com esses filtros.':'Nenhuma visita registrada ainda.'}</td></tr>`;
+ const sum=f=>rows.reduce((t,r)=>t+r[f],0);
+ $('tft').innerHTML=rows.length>1?`<tr><td colspan="3">Total (${rows.length} visitas)</td><td class="n">${sum('n')}</td><td class="n">${sum('des')}</td><td class="n">${sum('mel')}</td><td class="n">${sum('pos')}</td><td class="n">${sum('fw')}</td><td></td></tr>`:'';
+ $('tn').textContent=`${rows.length} de ${allV().length} visita${allV().length!==1?'s':''}`}
 async function copyText(r,msg){try{await navigator.clipboard.writeText(r);toast(msg)}catch(e){const ta=document.createElement('textarea');ta.value=r;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg)}catch(x){toast('Não foi possível copiar.')}ta.remove()}}
 const showP=s=>{$('pan').hidden=!s;$('scrim').hidden=!s;if(s){PM='cur';panel()}};
 function report(o){
@@ -909,7 +1020,7 @@ function form(item,rid){
  $('resps').innerHTML=[...new Set(ST.recs.map(x=>x.resp).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
  openD($('dlg'));
 }
-function showPh(){$('f-phs').innerHTML=ph.map((u,i)=>`<figure><img src="${esc(u)}" alt="Foto ${i+1}"><button type="button" class="phx" data-phx="${i}" aria-label="Remover foto ${i+1}">×</button></figure>`).join('')}
+function showPh(){$('f-phs').innerHTML=ph.map((u,i)=>`<figure><img src="${esc(psrc(u))}" alt="Foto ${i+1}"><button type="button" class="phx" data-phx="${i}" aria-label="Remover foto ${i+1}">×</button></figure>`).join('')}
 $('cls').addEventListener('click',e=>{const b=e.target.closest('.co');if(!b)return;cc=b.dataset.cls;[...$('cls').children].forEach(x=>x.setAttribute('aria-pressed',x===b))});
 const rdImg=f=>new Promise(ok=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,1000/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.62))};img.onerror=()=>{URL.revokeObjectURL(u);ok(null)};img.src=u});
 $('f-ph').addEventListener('change',async e=>{const fs=[...e.target.files],a=ph;e.target.value='';if(!fs.length)return;
@@ -929,6 +1040,15 @@ $('f-ok').addEventListener('click',()=>{
 let cb=null,cb2=null;const ask=(t,p,f,g,yl,nl)=>{$('ct').textContent=t;$('cp').textContent=p;cb=f;cb2=g||null;$('cy').textContent=yl||'Confirmar';$('cn').textContent=nl||'Cancelar';openD($('cdlg'))};
 $('cn').addEventListener('click',()=>{closeD($('cdlg'));const g=cb2;cb2=null;g&&g()});$('cy').addEventListener('click',()=>{closeD($('cdlg'));cb&&cb()});
 $('f-del').addEventListener('click',()=>ask('Excluir este registro?','Esta ação não pode ser desfeita.',()=>{ST.recs=ST.recs.filter(x=>x.id!==cur.id);(ST.visit.del=ST.visit.del||[]).push(cur.id);save();closeD($('dlg'));render();if(!$('pan').hidden)panel();$('cnt').textContent=ST.recs.length||''}));
+/* foto ampliada (computador) */
+let LB=[],LBi=0;
+const lbShow=()=>{$('lbImg').src=LB[LBi];$('lbC').textContent=LB.length>1?`${LBi+1} de ${LB.length}`:'';$('lbP').hidden=$('lbN').hidden=LB.length<2};
+const lbOpen=(a,i)=>{LB=a;LBi=i;lbShow();$('lb').hidden=false};
+const lbClose=()=>{$('lb').hidden=true;$('lbImg').removeAttribute('src')};
+const lbMove=k=>{LBi=(LBi+k+LB.length)%LB.length;lbShow()};
+document.addEventListener('click',e=>{if(!DK.matches)return;const img=e.target.closest('.rph img,.phs img');if(!img)return;e.preventDefault();e.stopPropagation();const a=[...img.closest('.rph,.phs').querySelectorAll('img')];lbOpen(a.map(x=>x.src),a.indexOf(img))},true);
+$('lbP').addEventListener('click',()=>lbMove(-1));$('lbN').addEventListener('click',()=>lbMove(1));$('lbX').addEventListener('click',lbClose);
+$('lb').addEventListener('click',e=>{if(e.target===$('lb'))lbClose()});
 /* eventos */
 document.addEventListener('click',e=>{const t=e.target;let b;
  if(b=t.closest('[data-sb]')){V=SB=b.dataset.sb;openIt=null;$('q').value='';render();return}
@@ -957,6 +1077,7 @@ async function saveFile(blob,nm,msg){
  dlFile(blob,nm);if(msg)toast(msg);return true;
 }
 /* ---------- relatório PDF ---------- */
+const imgFmt=d=>/^data:image\/png/.test(d)?'PNG':/^data:image\/webp/.test(d)?'WEBP':'JPEG';
 const PC={pos:[47,106,84],mel:[46,91,140],ate:[148,112,31],des:[154,58,47],na:[138,145,156]};
 const fix=t=>String(t??'').replace(/↔/g,'<->').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x00-\xFF€‚ƒ„…†‡ˆ‰Š‹ŒŽ•–—˜™š›œžŸ]/g,'');
 async function pdf(o){
@@ -1012,7 +1133,7 @@ async function pdf(o){
    const f=[['SITUAÇÃO',r.desc],['LOCAL',r.loc],['ORIENTAÇÃO',r.rec],['RESPONSÁVEL',r.resp]].filter(x=>x[1]);
    for(const [a,b] of f){doc.setFont('helvetica','normal');doc.setFontSize(9.5);const ls=doc.splitTextToSize(fix(b),CW-FX);need(ls.length*4.6);doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...MUTE);doc.text(fix(a),M+6,y+3.6);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(...INK);ls.forEach((ln,i)=>doc.text(ln,M+FX,y+3.6+i*4.6));y+=ls.length*4.6+0.8}
    if(r.follow){need(8);doc.setFillColor(250,240,214);doc.roundedRect(M+FX,y+0.5,50,5.6,1.4,1.4,'F');doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...PC.ate);doc.text('REQUER ACOMPANHAMENTO',M+FX+3,y+4.3);y+=8}
-   for(const row of phRows(r)){const rh=Math.max(...row.map(x=>x[2]));need(rh+3);row.forEach(([d,w,h],i)=>{const x=M+FX+i*(PW+PG);try{doc.addImage(d,'JPEG',x,y+1,w,h);doc.setDrawColor(...LINE);doc.rect(x,y+1,w,h)}catch(e){}});y+=rh+3}
+   for(const row of phRows(r)){const rh=Math.max(...row.map(x=>x[2]));need(rh+3);row.forEach(([d,w,h],i)=>{const x=M+FX+i*(PW+PG);try{doc.addImage(d,imgFmt(d),x,y+1,w,h);doc.setDrawColor(...LINE);doc.rect(x,y+1,w,h)}catch(e){}});y+=rh+3}
    y+=3;need(4);doc.setDrawColor(...LINE);doc.line(M,y,W-M,y);y+=5;
   }
   y+=3;
@@ -1026,6 +1147,112 @@ async function pdf(o){
  const nm=`relatorio-visita-${(v.obra||'obra').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'-').toLowerCase()}-${v.data||'sem-data'}.pdf`;
  if(DL){try{await DL.save({filename:nm,data:doc.output('blob')});toast('Relatório PDF salvo.')}catch(e){toast(e&&e.code==='declined'?'Download cancelado.':'Não foi possível salvar o PDF.')}return}
  try{await saveFile(doc.output('blob'),nm,'Relatório PDF gerado.')}catch(e){toast('Não foi possível gerar o PDF.')}
+}
+/* ---------- relatório simplificado: gráfico, explicação de cada classificação e fotos ---------- */
+const SIMP={des:{t:'O que precisa ser corrigido',e:'Desvio: algo fora do padrão ou do projeto, que precisa de correção.',lb:['desvio','desvios']},
+ mel:{t:'O que pode melhorar',e:'Oportunidade de melhoria: está aceitável, mas pode ficar melhor.',lb:['oportunidade de melhoria','oportunidades de melhoria']},
+ pos:{t:'O que está bom',e:'Ponto positivo: boa prática que deve ser mantida e servir de exemplo.',lb:['ponto positivo','pontos positivos']}};
+/* rosca do gráfico desenhada em canvas e inserida como imagem */
+function donut(cnt){const S=600,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.fillStyle='#f4f6fa';g.fillRect(0,0,S,S);
+ const tot=cnt.reduce((t,[,n])=>t+n,0),R=S/2-10,W=S*0.17;let a=-Math.PI/2;
+ g.lineWidth=W;g.lineCap='butt';
+ if(!tot){g.strokeStyle='#e4e7ed';g.beginPath();g.arc(S/2,S/2,R-W/2,0,Math.PI*2);g.stroke()}
+ cnt.forEach(([k,n])=>{if(!n)return;const da=Math.PI*2*n/tot;g.strokeStyle=`rgb(${PC[k].join(',')})`;g.beginPath();g.arc(S/2,S/2,R-W/2,a,a+da);g.stroke();
+  if(n<tot){g.strokeStyle='#f4f6fa';g.lineWidth=6;g.beginPath();g.moveTo(S/2+Math.cos(a)*(R-W),S/2+Math.sin(a)*(R-W));g.lineTo(S/2+Math.cos(a)*R,S/2+Math.sin(a)*R);g.stroke();g.lineWidth=W}a+=da});
+ return c.toDataURL('image/jpeg',.92)}
+async function pdfS(o){
+ o=o||ST;if(!window.jspdf){toast('Gerador de PDF indisponível.');return}
+ if(!o.recs.length){toast('Não há registros nesta visita.');return}
+ toast('Preparando o relatório simplificado…');
+ o=await pdfPhotos(o);
+ const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),W=210,H=297,M=16,CW=W-2*M;let y=0;
+ const v=o.visit,NAVY=[20,40,75],MUTE=[104,114,132],INK=[20,34,61],LIGHT=[244,246,250],LINE=[221,226,234],GOLD=[176,138,62];
+ const KS=['des','mel','pos'],cnt=KS.map(k=>[k,o.recs.filter(r=>r.cls===k).length]),tot=cnt.reduce((t,[,n])=>t+n,0),nNA=o.recs.filter(r=>r.cls==='na').length;
+ const tint=(c,f)=>c.map(x=>Math.round(x+(255-x)*f));
+ const head=first=>{
+  if(first){doc.setFillColor(...NAVY);doc.rect(0,0,W,40,'F');doc.setFillColor(...GOLD);doc.rect(0,40,W,1.4,'F');
+   doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.text('PRC  |  MONITORAMENTO TÉCNICO DE OBRAS',M,14);
+   doc.setFontSize(22);doc.text(fix('Resumo da Visita'),M,27);
+   doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(200,210,228);doc.text(fix(v.obra||''),M,35);y=50}
+  else{doc.setFillColor(...NAVY);doc.rect(0,0,W,13,'F');doc.setFillColor(...GOLD);doc.rect(0,13,W,0.8,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('PRC',M,8.6);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text(fix('Resumo da Visita'),M+11,8.6);doc.text(fix((v.obra||'')+(v.data?' · '+fmtD(v.data):'')),W-M,8.6,{align:'right'});y=22}};
+ const need=h=>{if(y+h>H-18){doc.addPage();head(false);return true}return false};
+ const lines=(t,size,w,style='normal')=>{doc.setFont('helvetica',style);doc.setFontSize(size);return doc.splitTextToSize(fix(t),w)};
+ head(true);
+ /* dados da visita em uma linha */
+ const info=[v.data&&['Data',fmtD(v.data)],v.resp&&['Responsável',v.resp],v.acomp&&['Acompanhado por',v.acomp]].filter(Boolean);
+ if(info.length){let x=M;info.forEach(([k,val])=>{doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...MUTE);doc.text(fix(k.toUpperCase()),x,y);doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(...INK);doc.text(fix(val),x,y+5.5);x+=Math.max(42,doc.getTextWidth(fix(val))+12)});y+=14}
+ /* bloco do gráfico */
+ doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(...NAVY);doc.text(fix('Como foi a visita'),M,y+5);doc.setDrawColor(...GOLD);doc.setLineWidth(0.6);doc.line(M,y+7.5,M+14,y+7.5);doc.setLineWidth(0.2);y+=13;
+ const bh=80;doc.setFillColor(...LIGHT);doc.roundedRect(M,y,CW,bh,3,3,'F');
+ const DS=62,dx=M+6,dy=y+(bh-DS)/2;doc.addImage(donut(cnt),'JPEG',dx,dy,DS,DS);
+ doc.setFillColor(255,255,255);doc.circle(dx+DS/2,dy+DS/2,DS*0.33-0.3,'F');
+ doc.setFont('helvetica','bold');doc.setFontSize(24);doc.setTextColor(...INK);doc.text(String(tot),dx+DS/2,dy+DS/2+1.5,{align:'center'});
+ doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...MUTE);doc.text(tot===1?'apontamento':'apontamentos',dx+DS/2,dy+DS/2+6.5,{align:'center'});
+ const lx=dx+DS+10,lw=M+CW-6-lx;let ly=y+9;
+ cnt.forEach(([k,n])=>{const pct=tot?Math.round(n*100/tot):0;
+  doc.setFillColor(...PC[k]);doc.roundedRect(lx,ly,13,13,2,2,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(String(n),lx+6.5,ly+8.8,{align:'center'});
+  doc.setTextColor(...INK);doc.setFontSize(11);doc.text(fix(CN[k]),lx+17,ly+4.6);
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...MUTE);lines((x=>x[0].toUpperCase()+x.slice(1))(SIMP[k].e.split(': ')[1]),8.5,lw-17).slice(0,2).forEach((l,j)=>doc.text(l,lx+17,ly+9.2+j*3.6));
+  doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...PC[k]);doc.text(pct+'%',lx+lw,ly+4.6,{align:'right'});
+  doc.setFillColor(...tint(PC[k],.8));doc.rect(lx+17,ly+15.2,lw-17,1.6,'F');if(n){doc.setFillColor(...PC[k]);doc.rect(lx+17,ly+15.2,(lw-17)*n/tot,1.6,'F')}
+  ly+=23});
+ y+=bh+8;
+ /* em resumo: frase explicando o resultado */
+ const pl=(k,n)=>`${n} ${SIMP[k].lb[n===1?0:1]}`,[nd,nm,np]=cnt.map(c=>c[1]),fw=o.recs.filter(r=>r.follow).length;
+ let msg=`Nesta visita foram feitos ${tot} apontamento${tot===1?'':'s'}: ${pl('des',nd)}, ${pl('mel',nm)} e ${pl('pos',np)}. `;
+ msg+=nd?`A prioridade é corrigir ${nd===1?'o desvio listado':'os '+nd+' desvios listados'} na próxima seção${fw?`; ${fw} ${fw===1?'registro requer':'registros requerem'} acompanhamento nas próximas visitas`:''}.`:(nm?'Não foram encontrados desvios. As oportunidades de melhoria indicam onde a obra pode evoluir.':'Não foram encontrados desvios nem oportunidades de melhoria. Parabéns à equipe!');
+ if(np)msg+=` ${np===1?'O ponto positivo mostra':'Os pontos positivos mostram'} o que está funcionando bem e deve continuar.`;
+ const ml=lines(msg,10.5,CW-14),mh=ml.length*5+12;need(mh);
+ doc.setFillColor(...tint(NAVY,.9));doc.roundedRect(M,y,CW,mh,3,3,'F');doc.setFillColor(...NAVY);doc.rect(M,y,1.4,mh,'F');
+ doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...NAVY);doc.text('EM RESUMO',M+7,y+6.5);
+ doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(...INK);ml.forEach((l,i)=>doc.text(l,M+7,y+12+i*5));y+=mh+10;
+ /* principais pontos: lista curta na 1ª página, se couber */
+ {const blk=cnt.filter(([,n])=>n).map(([k])=>{const rs=o.recs.filter(r=>r.cls===k);return [k,rs.slice(0,3).map(r=>{const l=lines(label(r.item)+(r.desc?' - '+r.desc:''),9.5,CW-14);return l.length>1?l[0].replace(/\s+\S*$/,'')+'…':l[0]}),rs.length-3]});
+  const hh=12+blk.reduce((t,[,a,m])=>t+8+a.length*5+(m>0?5:0),0);
+  if(blk.length&&y+hh<H-22){doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(...NAVY);doc.text(fix('Principais pontos'),M,y+5);doc.setDrawColor(...GOLD);doc.setLineWidth(0.6);doc.line(M,y+7.5,M+14,y+7.5);doc.setLineWidth(0.2);y+=14;
+   blk.forEach(([k,a,m])=>{doc.setFillColor(...PC[k]);doc.circle(M+1.8,y+1.4,1.6,'F');doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(...PC[k]);doc.text(fix(SIMP[k].t),M+6,y+2.8);y+=7;
+    doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(...INK);a.forEach(l=>{doc.text('•',M+6,y+1);doc.text(l,M+10,y+1);y+=5});
+    if(m>0){doc.setTextColor(...MUTE);doc.text(fix(`e mais ${m} (veja a seguir)`),M+10,y+1);y+=5}y+=1});
+   y+=4}}
+ /* registros por classificação, com fotos */
+ const PHW=(CW-12-8)/3,PHH=46,MXP=3;
+ const phSz=d=>{try{const p=doc.getImageProperties(d);let w=PHW,h=w*p.height/p.width;if(h>PHH){h=PHH;w=h*p.width/p.height}return [d,w,h]}catch(e){return null}};
+ const svc=id=>{if(id==='G')return ['ÁREA','Observação geral da visita'];const cap=t=>{t=String(t||'').toLowerCase();return t.charAt(0).toUpperCase()+t.slice(1)};
+  const m=/^([SH])(\d+)/.exec(id);if(m){const sv=(m[1]==='S'?D.serv:D.serh)[m[2]-1];if(!sv)return null;return ['SERVIÇO',m[1]==='S'?`${sv.code?sv.code+'. ':''}${cap(sv.n)} · Vagão ${sv.v} (edificação)`:`${sv.code?sv.code+'. ':''}${cap(sv.n||sv.hdr)} (infraestrutura)`]}
+  const x=IDX[id];return x?['ÁREA',`${x.fn} · ${cap(String(x.grp||'').replace(/^\d+\.\s*/,''))}`]:null};
+ const svH=r=>svc(r.item)?lines(svc(r.item)[1],9,CW-12-24).length*4.2+2:0;
+ const cardH=r=>{const th=lines(label(r.item),11,CW-12,'bold').length*5.2+svH(r),fh=[r.desc,r.loc,r.rec].filter(Boolean).reduce((t,b)=>t+lines(b,10,CW-12-28).length*4.8+1.5,0),ps=phs(r).slice(0,MXP).map(phSz).filter(Boolean),ph=ps.length?Math.max(...ps.map(x=>x[2]))+6:0;return 7+th+1+fh+(r.follow?7:0)+ph+(phs(r).length>MXP?5:0)+8};
+ let sn=0;
+ for(const [k,n] of cnt){if(!n)continue;sn++;const rs=o.recs.filter(r=>r.cls===k);
+  need(22+Math.min(cardH(rs[0]),H-80));
+  doc.setFillColor(...PC[k]);doc.roundedRect(M,y,CW,11,2,2,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(fix(`${sn}. ${SIMP[k].t}`),M+5,y+7.4);
+  doc.setFontSize(10);doc.text(fix(pl(k,n)),W-M-5,y+7.4,{align:'right'});y+=14;
+  doc.setFont('helvetica','italic');doc.setFontSize(9);doc.setTextColor(...MUTE);doc.text(fix(SIMP[k].e),M,y+3);y+=8;
+  rs.forEach((r,i)=>{
+   const tl=lines(label(r.item),11,CW-12,'bold');
+   const fl=[['O que vimos',r.desc],['Onde',r.loc],['O que fazer',r.rec]].filter(x=>x[1]).map(([a,b])=>[a,lines(b,10,CW-12-28)]);
+   const ps=phs(r).slice(0,MXP).map(phSz).filter(Boolean),prow=ps.length?[ps]:[];
+   need(Math.min(cardH(r),H-40));
+   const y0=y,p0=doc.getNumberOfPages();doc.setDrawColor(...LINE);doc.setFillColor(255,255,255);
+   /* cartão: se não couber na página, é desenhado em partes */
+   y+=7;doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...INK);tl.forEach(l=>{doc.text(l,M+6,y);y+=5.2});
+   {const sv=svc(r.item);if(sv){const sl=lines(sv[1],9,CW-12-24);doc.setFillColor(...tint(PC[k],.88));doc.roundedRect(M+6,y-2.6,CW-12,sl.length*4.2+2.6,1.2,1.2,'F');doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...PC[k]);doc.text(fix(sv[0]),M+8.5,y+1.6);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...INK);sl.forEach((l,j)=>doc.text(l,M+30,y+1.7+j*4.2));y+=sl.length*4.2+2.6}}
+   y+=1;
+   fl.forEach(([a,l])=>{need(l.length*4.8+2);doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...PC[k]);doc.text(fix(a.toUpperCase()),M+6,y+3.4);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...INK);l.forEach((ln,j)=>doc.text(ln,M+34,y+3.4+j*4.8));y+=l.length*4.8+1.5});
+   if(r.follow){need(7);doc.setFillColor(250,240,214);doc.roundedRect(M+6,y+0.5,46,5.4,1.4,1.4,'F');doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...PC.ate);doc.text('REQUER ACOMPANHAMENTO',M+9,y+4.2);y+=7}
+   if(prow.length)y+=2;
+   prow.forEach(rw=>{const rh=Math.max(...rw.map(x=>x[2]));need(rh+4);let x=M+6;rw.forEach(([d,w,h])=>{try{doc.addImage(d,imgFmt(d),x,y,w,h);doc.setDrawColor(...LINE);doc.rect(x,y,w,h)}catch(e){}x+=w+4});y+=rh+4});
+   if(phs(r).length>MXP){doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...MUTE);doc.text(fix(`+ ${phs(r).length-MXP} foto(s) no relatório completo`),M+6,y+3);y+=5}
+   y+=3;
+   if(p0===doc.getNumberOfPages()){doc.setFillColor(...PC[k]);doc.rect(M,y0+2,1.4,y-y0-4,'F')}
+   doc.setDrawColor(...LINE);doc.line(M,y,W-M,y);y+=5});
+  y+=4}
+ if(nNA){need(10);doc.setFont('helvetica','italic');doc.setFontSize(9);doc.setTextColor(...MUTE);doc.text(fix(`${nNA} ${nNA===1?'item marcado':'itens marcados'} como "Não avaliado / N.A." não ${nNA===1?'aparece':'aparecem'} neste resumo (veja o relatório completo).`),M,y+3,{maxWidth:CW});y+=10}
+ const np2=doc.getNumberOfPages(),gen=new Date().toLocaleString('pt-BR');
+ for(let i=1;i<=np2;i++){doc.setPage(i);doc.setDrawColor(...LINE);doc.line(M,H-13,W-M,H-13);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUTE);doc.text(fix('Resumo da visita · '+(v.obra||'')),M,H-8);doc.text(fix(`Gerado em ${gen}`),W/2,H-8,{align:'center'});doc.text(`Página ${i} de ${np2}`,W-M,H-8,{align:'right'})}
+ const fnm=`resumo-visita-${(v.obra||'obra').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').toLowerCase()}-${v.data||'sem-data'}.pdf`;
+ if(DL){try{await DL.save({filename:fnm,data:doc.output('blob')});toast('Relatório simplificado salvo.')}catch(e){toast(e&&e.code==='declined'?'Download cancelado.':'Não foi possível salvar o PDF.')}return}
+ try{await saveFile(doc.output('blob'),fnm,'Relatório simplificado gerado.')}catch(e){toast('Não foi possível gerar o PDF.')}
 }
 let DL=null;try{window.claude?.use?.('downloads').then(x=>{DL=x}).catch(()=>{})}catch(e){}
 $('bkSave').addEventListener('click',async()=>{const now=new Date(),nm=`backup-monitoramento-prc-${now.toISOString().slice(0,10)}.json`;
@@ -1056,7 +1283,8 @@ $('bkLoad').addEventListener('change',e=>{const f=e.target.files[0];e.target.val
  syncVisit();render();panel();$('cnt').textContent=ST.recs.length||'';
  toast([merged&&`${merged} visita(s) juntada(s)`,added&&`${added} visita(s) nova(s)`].filter(Boolean).join(' · ')||'Nada novo para acrescentar.')}).catch(()=>toast('Arquivo de cópia inválido.'))});
 $('backB').addEventListener('click',()=>{PM='cur';panel()});
-$('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-hcopy],[data-hopen],[data-hdel],[data-hpdf],[data-hclose]');if(!b)return;
+$('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-hcopy],[data-hopen],[data-hdel],[data-hpdf],[data-hsim],[data-hclose]');if(!b)return;
+ if(b.dataset.hsim){const h=ST.hist.find(x=>x.id===b.dataset.hsim);if(h)pdfS(h);return}
  if(b.dataset.hclose){closeVisit(b.dataset.hclose);return}
  if(b.dataset.hpdf){const h=ST.hist.find(x=>x.id===b.dataset.hpdf);if(h)pdf(h);return}
  if(b.dataset.hcopy){const h=ST.hist.find(x=>x.id===b.dataset.hcopy);if(h)copyText(report(h),'Consolidação copiada.');return}
@@ -1073,15 +1301,29 @@ function closeVisit(id){const cur=ST.visit.vid===id&&hasCur(),h=cur?null:ST.hist
 function openHist(id){const h0=ST.hist.find(x=>x.id===id);if(!h0)return;
  const go=()=>{const h=ST.hist.find(x=>x.id===id);if(!h)return;ST.hist=ST.hist.filter(x=>x!==h);if(hasCur())archive(true);ST.visit={...h.visit,mt:Date.now()};ST.recs=h.recs;ST.started=true;save();syncVisit();PM='cur';panel();render();scrollTo({top:0});toast(h.closed?'Visita reaberta.':'Visita aberta.')};
  if(hasCur())ask(h0.closed?'Reabrir esta visita?':'Abrir esta visita?','A visita atual continua em andamento e fica no painel inicial.',go);else go()}
-$('monB').addEventListener('click',()=>{MON=true;screen();scrollTo({top:0});if(Date.now()-syLast>60000)qSync(300)});
+$('tabB').addEventListener('click',()=>{MON=true;MT='tab';screen();scrollTo({top:0});if(Date.now()-syLast>60000)qSync(300)});
+$('cad2B').addEventListener('click',()=>showCad(true));
+$('mseg').addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(!b)return;MT=b.dataset.mt;screen()});
+$('monB').addEventListener('click',()=>{MON=true;MT='dash';screen();scrollTo({top:0});if(Date.now()-syLast>60000)qSync(300)});
 $('visB').addEventListener('click',()=>{MON=false;screen();scrollTo({top:0})});
-$('monBody').addEventListener('click',e=>{const c0=e.target.closest('[data-dclose]');if(c0){closeVisit(c0.dataset.dclose);return}
- const b=e.target.closest('[data-drep],[data-dgo]');if(!b)return;const id=b.dataset.drep||b.dataset.dgo,o=ongoing().find(x=>x.id===id);if(!o)return;
+$('monBody').addEventListener('input',e=>{if(e.target.id==='tq'||e.target.id==='tst')tabV()});
+$('monBody').addEventListener('click',e=>{const tb=e.target.closest('[data-tsort],[data-tgo],[data-tpdf],[data-tsim],[data-tcopy],[data-tclose]');
+ if(tb){const d=tb.dataset;if(d.tsort){TS=TS.k===d.tsort?{k:d.tsort,d:-TS.d}:{k:d.tsort,d:['obra','resp'].includes(d.tsort)?1:-1};tabV();return}
+  const id=d.tgo||d.tpdf||d.tsim||d.tcopy||d.tclose,o=allV().find(x=>x.id===id);if(!o)return;
+  if(d.tclose){closeVisit(id);return}
+  if(d.tpdf){pdf(o.cur?ST:o);return}
+  if(d.tsim){pdfS(o.cur?ST:o);return}
+  if(d.tcopy){copyText(report(o.cur?ST:o),'Consolidação copiada.');return}
+  if(o.cur){MON=false;ST.started=true;save();syncVisit();render();scrollTo({top:0});return}
+  MON=false;openHist(id);return}
+ const c0=e.target.closest('[data-dclose]');if(c0){closeVisit(c0.dataset.dclose);return}
+ const b=e.target.closest('[data-drep],[data-dgo],[data-dsim]');if(!b)return;const id=b.dataset.drep||b.dataset.dgo||b.dataset.dsim,o=ongoing().find(x=>x.id===id);if(!o)return;
  if(b.dataset.drep){pdf(o.cur?ST:o);return}
+ if(b.dataset.dsim){pdfS(o.cur?ST:o);return}
  MON=false;if(o.cur){ST.started=true;save();syncVisit();render();scrollTo({top:0});return}
  openHist(id)});
 $('copy').addEventListener('click',()=>copyText(report(),'Consolidação copiada.'));
-$('pdfB').addEventListener('click',()=>pdf());
+$('pdfB').addEventListener('click',()=>pdf());$('pdfSB').addEventListener('click',()=>pdfS());
 $('q').addEventListener('input',()=>{openIt=null;render()});
 $('s-go').addEventListener('click',async()=>{const o=$('s-obra').value.trim();if(!o){toast('Informe a obra.');$('s-obra').focus();return}
  if(!await offerNew('obras',o))return;await offerNew('resps',$('s-resp').value.trim());
@@ -1148,7 +1390,7 @@ async function syncNow(){
 }
 async function pdfPhotos(o){
  const recs=await Promise.all(o.recs.map(async r=>{const a=phs(r);if(!a.length)return r;
-  const b=await Promise.all(a.map(async u=>{if(isData(u))return u;try{const bl=await (await fetch('/api/img?u='+encodeURIComponent(u))).blob();return await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(bl)})}catch(e){return null}}));
+  const b=await Promise.all(a.map(async u=>{if(isData(u))return u;try{const rs=await fetch('/api/img?u='+encodeURIComponent(u));if(!rs.ok)return null;const bl=await rs.blob();if(!/^image\//.test(bl.type))return null;return await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(bl)})}catch(e){return null}}));
   const f=b.filter(Boolean);return {...r,photos:f,photo:f[0]||null}}));
  return {...o,recs};
 }
@@ -1239,6 +1481,16 @@ $('iy').addEventListener('click',()=>{if(!REN)return;const {k,x}=REN,n=$('iv').v
  save();closeD($('idlg'));REN=null;cadR();syncVisit();if(!$('pan').hidden)panel();
  toast(nv?`Renomeado em ${nv} visita${nv>1?'s':''}.`:'Renomeado.')});
 document.addEventListener('change',e=>{if(e.target.id==='hf'){HF=e.target.value;panel()}});
+/* ---------- computador: atalhos de teclado e troca de tamanho de tela ---------- */
+const typing=t=>t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+document.addEventListener('keydown',e=>{if(!DK.matches)return;const d=$('dlg');
+ if(!$('lb').hidden){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();lbClose()}else if(e.key==='ArrowLeft')lbMove(-1);else if(e.key==='ArrowRight')lbMove(1);return}
+ if(d.open&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();$('f-ok').click();return}
+ if(document.querySelector('dialog[open]:modal'))return;
+ if(typing(e.target)||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==='/'){const q=!$('app').hidden?$('q'):$('tq');if(q){e.preventDefault();q.focus();q.select()}return}
+},true);
+DK.addEventListener('change',()=>{if(!DK.matches)lbClose();screen()});
 /* primeira vez: monta o cadastro com os nomes das visitas já existentes */
 if(!ST.cadSeeded){[ST.visit,...ST.hist.map(h=>h.visit)].forEach(v=>{if(v&&v.obra)cadAdd('obras',v.obra,0);if(v&&v.resp)cadAdd('resps',v.resp,0)});ST.cadSeeded=1;save0()}
 syncVisit();render();$('cnt').textContent=ST.recs.length||'';
