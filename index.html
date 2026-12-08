@@ -68,7 +68,7 @@ header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;paddin
 .mc{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px 14px;margin-bottom:10px}
 .mc .mi{flex:1;min-width:0}.mc b{display:block;font-size:15.5px;line-height:1.3}.mc small{display:block;color:var(--mute);font-size:13px;margin-top:2px;line-height:1.35}
 .mc .tag{display:inline-block;vertical-align:2px;font-size:11px;font-weight:600;background:var(--accbg);color:var(--acc);border-radius:6px;padding:1px 6px;margin-left:6px}
-.mc .go{margin-top:6px;min-height:32px;padding:0;font-size:13.5px}
+.mc .acts{display:flex;gap:22px;flex-wrap:wrap}.mc .go{margin-top:6px;min-height:32px;padding:0;font-size:13.5px}
 .mc .rep{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:56px;height:56px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--acc);font-size:10.5px;font-weight:600;cursor:pointer}
 .mc .rep svg{width:24px;height:24px}
 .sbar{display:flex;gap:2px;height:12px;border-radius:4px;overflow:hidden;background:var(--soft)}.sbar i{display:block;min-width:4px}.sbar.sm{height:8px;margin-top:10px}
@@ -852,7 +852,7 @@ function hist(){
  const info=`<p class="sum">${CAN?'As visitas da equipe são sincronizadas com o servidor sempre que há internet. ':''}${lb} A cópia guarda a visita atual e todas as visitas anteriores, com fotos, num arquivo que você pode restaurar em qualquer aparelho.</p>`;
  const ON=h=>h.visit.obra||'Obra não informada',ob={};ST.hist.forEach(h=>ob[ON(h)]=(ob[ON(h)]||0)+1);if(HF&&!ob[HF])HF='';
  const flt=Object.keys(ob).length>1?`<select class="hf" id="hf" aria-label="Filtrar por obra"><option value="">Todas as obras (${ST.hist.length})</option>${Object.keys(ob).sort((a,b)=>a.localeCompare(b,'pt-BR')).map(k=>`<option value="${esc(k)}"${k===HF?' selected':''}>${esc(k)} (${ob[k]})</option>`).join('')}</select>`:'';
- $('pbody').innerHTML=info+flt+(ST.hist.length?ST.hist.filter(h=>!HF||ON(h)===HF).sort((a,b)=>(b.closed||b.visit.mt||0)-(a.closed||a.visit.mt||0)).map(h=>`<div class="rc" style="cursor:default"><b>${esc(h.visit.obra||'Obra não informada')}</b><small>${fmtD(h.visit.data)} · ${h.recs.length} registro${h.recs.length!==1?'s':''} · ${h.closed?'encerrada em '+new Date(h.closed).toLocaleDateString('pt-BR'):'em andamento'}</small><div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:4px"><button type="button" class="lnk" data-hpdf="${h.id}">PDF</button><button type="button" class="lnk" data-hcopy="${h.id}">Copiar</button><button type="button" class="lnk" data-hopen="${h.id}">${h.closed?'Reabrir':'Abrir'}</button><button type="button" class="lnk d" data-hdel="${h.id}">Excluir</button></div></div>`).join(''):'<p class="sum">Nenhuma outra visita ainda. Ao tocar em “Encerrar visita”, ela fica salva aqui.</p>');
+ $('pbody').innerHTML=info+flt+(ST.hist.length?ST.hist.filter(h=>!HF||ON(h)===HF).sort((a,b)=>(b.closed||b.visit.mt||0)-(a.closed||a.visit.mt||0)).map(h=>`<div class="rc" style="cursor:default"><b>${esc(h.visit.obra||'Obra não informada')}</b><small>${fmtD(h.visit.data)} · ${h.recs.length} registro${h.recs.length!==1?'s':''} · ${h.closed?'encerrada em '+new Date(h.closed).toLocaleDateString('pt-BR'):'em andamento'}</small><div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:4px"><button type="button" class="lnk" data-hpdf="${h.id}">PDF</button><button type="button" class="lnk" data-hcopy="${h.id}">Copiar</button><button type="button" class="lnk" data-hopen="${h.id}">${h.closed?'Reabrir':'Abrir'}</button>${h.closed?'':`<button type="button" class="lnk" data-hclose="${h.id}">Encerrar</button>`}<button type="button" class="lnk d" data-hdel="${h.id}">Excluir</button></div></div>`).join(''):'<p class="sum">Nenhuma outra visita ainda. Ao tocar em “Encerrar visita”, ela fica salva aqui.</p>');
 }
 const hasCur=()=>ST.recs.length||ST.visit.obra;
 function archive(keepOpen){if(!ST.visit.vid)ST.visit.vid=nid();ST.hist=ST.hist.filter(h=>h.visit.vid!==ST.visit.vid);ST.hist.push({id:ST.visit.vid,visit:{...ST.visit,mt:Date.now()},recs:ST.recs,closed:keepOpen?null:Date.now()});ST.visit={obra:'',data:'',resp:'',acomp:''};ST.recs=[];ST.started=false}
@@ -885,7 +885,7 @@ function dash(){const a=ongoing(),el=$('monBody');$('mcnt').textContent=a.length
  /* cartões das visitas em andamento */
  h+=`<h2>Visitas em andamento</h2>`+[...a].sort((x,y)=>updAt(y)-updAt(x)).map(o=>{const v=o.visit,m=o.recs.length,f=o.recs.filter(r=>r.follow).length,t=updAt(o),nm=v.obra||'Obra não informada';
   const st=m?KORD.map(k=>{const c=nCls(o.recs,k);return c?`<span><i class="dot c-${k}"></i>${c} ${SHORT[k][c>1?1:0]}</span>`:''}).join(''):'<span>Nenhum registro ainda</span>';
-  return `<div class="mc"><div class="mi"><b>${esc(nm)}${o.cur?'<span class="tag">aberta aqui</span>':''}</b><small>${fmtD(v.data)}${v.resp?' · '+esc(v.resp):''} · ${m} registro${m!==1?'s':''}${f?` · ${f} requer${f>1?'em':''} acompanhamento`:''}</small>${m?sbar(o.recs,1):''}<div class="st">${st}</div>${t?`<small>Atualizada em ${new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small>`:''}<button type="button" class="lnk go" data-dgo="${esc(o.id)}">${o.cur?'Continuar visita':'Abrir visita'}</button></div><button type="button" class="rep" data-drep="${esc(o.id)}" title="Abrir relatório (PDF)" aria-label="Relatório PDF da visita: ${esc(nm)}">${icRep}PDF</button></div>`}).join('');
+  return `<div class="mc"><div class="mi"><b>${esc(nm)}${o.cur?'<span class="tag">aberta aqui</span>':''}</b><small>${fmtD(v.data)}${v.resp?' · '+esc(v.resp):''} · ${m} registro${m!==1?'s':''}${f?` · ${f} requer${f>1?'em':''} acompanhamento`:''}</small>${m?sbar(o.recs,1):''}<div class="st">${st}</div>${t?`<small>Atualizada em ${new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small>`:''}<div class="acts"><button type="button" class="lnk go" data-dgo="${esc(o.id)}">${o.cur?'Continuar visita':'Abrir visita'}</button><button type="button" class="lnk go" data-dclose="${esc(o.id)}">Encerrar</button></div></div><button type="button" class="rep" data-drep="${esc(o.id)}" title="Abrir relatório (PDF)" aria-label="Relatório PDF da visita: ${esc(nm)}">${icRep}PDF</button></div>`}).join('');
  el.innerHTML=h}
 async function copyText(r,msg){try{await navigator.clipboard.writeText(r);toast(msg)}catch(e){const ta=document.createElement('textarea');ta.value=r;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg)}catch(x){toast('Não foi possível copiar.')}ta.remove()}}
 const showP=s=>{$('pan').hidden=!s;$('scrim').hidden=!s;if(s){PM='cur';panel()}};
@@ -1056,18 +1056,26 @@ $('bkLoad').addEventListener('change',e=>{const f=e.target.files[0];e.target.val
  syncVisit();render();panel();$('cnt').textContent=ST.recs.length||'';
  toast([merged&&`${merged} visita(s) juntada(s)`,added&&`${added} visita(s) nova(s)`].filter(Boolean).join(' · ')||'Nada novo para acrescentar.')}).catch(()=>toast('Arquivo de cópia inválido.'))});
 $('backB').addEventListener('click',()=>{PM='cur';panel()});
-$('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-hcopy],[data-hopen],[data-hdel],[data-hpdf]');if(!b)return;
+$('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-hcopy],[data-hopen],[data-hdel],[data-hpdf],[data-hclose]');if(!b)return;
+ if(b.dataset.hclose){closeVisit(b.dataset.hclose);return}
  if(b.dataset.hpdf){const h=ST.hist.find(x=>x.id===b.dataset.hpdf);if(h)pdf(h);return}
  if(b.dataset.hcopy){const h=ST.hist.find(x=>x.id===b.dataset.hcopy);if(h)copyText(report(h),'Consolidação copiada.');return}
  if(b.dataset.hdel){ask('Excluir esta visita?','Ela será apagada para toda a equipe. Esta ação não pode ser desfeita.',()=>{SY().gone.push(b.dataset.hdel);ST.hist=ST.hist.filter(x=>x.id!==b.dataset.hdel);save();panel()});return}
  if(b.dataset.hopen)openHist(b.dataset.hopen)
 });
+/* encerra uma visita em andamento (a aberta aqui ou uma guardada), com confirmação */
+function closeVisit(id){const cur=ST.visit.vid===id&&hasCur(),h=cur?null:ST.hist.find(x=>x.id===id&&!x.closed);if(!cur&&!h)return;
+ const v=cur?ST.visit:h.visit,n=cur?ST.recs.length:h.recs.length;
+ ask(`Encerrar a visita de ${v.obra||'obra não informada'}?`,`${fmtD(v.data)} · ${n} registro${n!==1?'s':''}. Ela deixa de aparecer nas monitorias em andamento e fica em “Visitas anteriores”, onde pode ser reaberta.`,()=>{
+  if(cur){archive();syncVisit()}else{const t=Date.now();h.closed=t;h.visit.mt=t}
+  if(!save())toast('Sem espaço no navegador: exclua visitas antigas.');else toast('Visita encerrada.');
+  dash();if(!$('pan').hidden)panel();render();$('cnt').textContent=ST.recs.length||''},null,'Encerrar')}
 function openHist(id){const h0=ST.hist.find(x=>x.id===id);if(!h0)return;
  const go=()=>{const h=ST.hist.find(x=>x.id===id);if(!h)return;ST.hist=ST.hist.filter(x=>x!==h);if(hasCur())archive(true);ST.visit={...h.visit,mt:Date.now()};ST.recs=h.recs;ST.started=true;save();syncVisit();PM='cur';panel();render();scrollTo({top:0});toast(h.closed?'Visita reaberta.':'Visita aberta.')};
  if(hasCur())ask(h0.closed?'Reabrir esta visita?':'Abrir esta visita?','A visita atual continua em andamento e fica no painel inicial.',go);else go()}
 $('monB').addEventListener('click',()=>{MON=true;screen();scrollTo({top:0});if(Date.now()-syLast>60000)qSync(300)});
 $('visB').addEventListener('click',()=>{MON=false;screen();scrollTo({top:0})});
-$('monBody').addEventListener('click',e=>{
+$('monBody').addEventListener('click',e=>{const c0=e.target.closest('[data-dclose]');if(c0){closeVisit(c0.dataset.dclose);return}
  const b=e.target.closest('[data-drep],[data-dgo]');if(!b)return;const id=b.dataset.drep||b.dataset.dgo,o=ongoing().find(x=>x.id===id);if(!o)return;
  if(b.dataset.drep){pdf(o.cur?ST:o);return}
  MON=false;if(o.cur){ST.started=true;save();syncVisit();render();scrollTo({top:0});return}
