@@ -184,6 +184,13 @@ main{padding-block:4px calc(var(--nav) + var(--sab) + 32px)}
 .mine{margin-top:10px;display:flex;flex-direction:column;gap:6px}
 .mine button{text-align:left;font-size:14px;display:flex;gap:10px;align-items:baseline;padding:10px 12px;color:var(--ink);background:var(--card);border-radius:10px;border:1px solid var(--line)}
 .empty{color:var(--mute);font-size:15px;padding:14px 16px}
+/* informações adicionais: itens fora das categorias, gravados só no relatório da visita */
+.sec.xa{box-shadow:none;border:1.5px dashed color-mix(in srgb,var(--mute) 55%,var(--line));margin-top:6px}
+.xa .xi{flex:none;width:32px;height:32px;border-radius:8px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center}
+.xa .xi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.xa .xt small{display:block}
+.xnote{margin:12px 16px 0;padding:10px 12px;border-radius:10px;background:var(--soft);color:var(--ink);font-size:14px;line-height:1.4}
+.xnote b{font-weight:600}
 #list>.empty{background:var(--card);border-radius:var(--r);text-align:center;padding:32px 16px}
 /* seletor vertical/horizontal e linha de balanço */
 .line{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none;scroll-snap-type:x proximity}
@@ -419,6 +426,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-heigh
 <dialog id="dlg" aria-labelledby="ft">
  <div class="fh"><h3 id="ft">Registrar observação</h3><p id="fp"></p></div>
  <div class="fb">
+  <div id="f-titw" hidden><label class="fl" for="f-tit">Título da informação</label><input type="text" id="f-tit" placeholder="Ex.: Laudo de sondagem, visita de fornecedor"></div>
   <span class="fl">Classificação</span><div class="cls" id="cls"></div>
   <label class="fl" for="f-desc">Situação observada</label><textarea id="f-desc"></textarea>
   <label class="fl" for="f-loc">Local</label><input type="text" id="f-loc" list="locs" placeholder="Pavimento, ambiente ou frente">
@@ -877,11 +885,13 @@ const IDX={};
 [['E',D.esc,'Escritório'],['C',D.cam,'Campo']].forEach(([f,src,fn])=>src.forEach((c,ci)=>c.it.forEach((it,ii)=>{if(!it.hd)IDX[`${f}${ci+1}.${ii+1}`]={fn,grp:c.n,num:it.num,t:it.t}})));
 D.serh.forEach((s,si)=>{IDX[`H${si+1}`]={fn:'Serviços infraestrutura (Horizontais)',grp:s.hdr,num:'',t:'Observação geral do serviço'};s.it.forEach((it,ii)=>IDX[`H${si+1}.${ii+1}`]={fn:'Serviços infraestrutura (Horizontais)',grp:s.hdr,num:it.num,t:it.t})});
 D.serv.forEach((s,si)=>{IDX[`S${si+1}`]={fn:'Serviços edificação (Verticais)',grp:s.hdr,num:'',t:'Observação geral do serviço'};s.it.forEach((it,ii)=>IDX[`S${si+1}.${ii+1}`]={fn:'Serviços edificação (Verticais)',grp:s.hdr,num:it.num,t:it.t})});
-const label=id=>id==='G'?'Observação geral':`${IDX[id].num?IDX[id].num+' ':''}${IDX[id].t}`;
+/* informações adicionais de Escritório (EA) e Campo (CA): o título é digitado no registro (r.tit) e fica só na visita */
+const XA={EA:'Escritório',CA:'Campo'};Object.entries(XA).forEach(([k,fn])=>IDX[k]={fn,grp:'Informações adicionais',num:'',t:'Informação adicional'});
+const label=(id,r)=>id==='G'?'Observação geral':XA[id]?(r?.tit||'Informação adicional'):`${IDX[id].num?IDX[id].num+' ':''}${IDX[id].t}`;
 const where=id=>id==='G'?'':`${IDX[id].fn} · ${IDX[id].grp}`;
 const recsOf=id=>ST.recs.filter(r=>r.item===id);
 const dots=id=>{const r=recsOf(id);return r.length?`<span class="dots">${r.map(x=>`<i class="dot c-${x.cls}" title="${esc(CN[x.cls])}"></i>`).join('')}</span>`:''};
-const mine=id=>{const r=recsOf(id);return r.length?`<div class="mine">${r.map(x=>`<button type="button" data-edit="${x.id}"><i class="dot c-${x.cls}"></i><span>${esc(CN[x.cls])}${x.desc?' — '+esc(x.desc):''}</span></button>`).join('')}</div>`:''};
+const mine=id=>{const r=recsOf(id);return r.length?`<div class="mine">${r.map(x=>`<button type="button" data-edit="${x.id}"><i class="dot c-${x.cls}"></i><span>${x.tit?`<b>${esc(x.tit)}</b> · `:''}${esc(CN[x.cls])}${x.desc?' — '+esc(x.desc):''}</span></button>`).join('')}</div>`:''};
 const catName=n=>{const i=n.indexOf(' (');return esc(i>0?n.slice(0,i):n)};
 /* estado de tela */
 let SB='S',V='E',open={},openIt=null,vg=D.serv[0].v;
@@ -926,6 +936,10 @@ function render(){
   h+=`<div class="sec"><button type="button" class="sh" data-sec="${k}" aria-expanded="${ex}">${chev}<span>${catName(c.n)}</span><span class="n">${ni?ni+(ni>1?' itens':' item'):''}${n?' · '+n+' reg.':''}</span></button>
   ${ex?`<div class="items">${rows||`<p class="empty">${esc(c.note)}</p>`}</div>`:''}</div>`;
  });
+ {const xid=V+'A',xr=recsOf(xid),xm=!q||xr.some(r=>[r.tit,r.desc,r.loc,r.rec].join(' ').toLowerCase().includes(q))||'informações adicionais'.includes(q);
+  if(xm){const k=V+'X',ex=open[k]||(!!q&&xr.length>0);
+   h+=`<div class="sec xa"><button type="button" class="sh" data-sec="${k}" aria-expanded="${ex}">${chev}<span class="xi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></span><span class="xt">INFORMAÇÕES ADICIONAIS<small>Itens fora das categorias acima · salvos só neste relatório</small></span><span class="n">${xr.length?xr.length+' reg.':'nenhum'}</span></button>
+   ${ex?`<div class="items"><p class="xnote"><b>Somente neste relatório.</b> O que for incluído aqui não entra na base padrão do checklist e não aparece nas próximas visitas.</p>${mine(xid)}<button type="button" class="regl" data-reg="${xid}">+ Adicionar informação</button></div>`:''}</div>`}}
  $('list').innerHTML=h||'<p class="empty">Nada encontrado.</p>';
 }
 /* painel de registros */
@@ -934,7 +948,7 @@ function panel(){
  if(PM==='hist'){hist();return}
  const c={};CLS.forEach(([k])=>c[k]=ST.recs.filter(r=>r.cls===k));
  let h=ST.recs.length?`<p class="sum">${ST.recs.length} registro${ST.recs.length>1?'s':''} · ${CLS.filter(([k])=>c[k].length).map(([k,l])=>`${c[k].length} ${l.toLowerCase()}`).join(' · ')}</p>`:'<p class="sum">Nenhum registro ainda. Abra um item e toque em “Registrar observação”.</p>';
- CLS.forEach(([k,l])=>{if(!c[k].length)return;h+=`<div class="gh"><i class="dot c-${k}"></i>${l}</div>`+c[k].map(r=>`<button type="button" class="rc" data-edit="${r.id}"><b>${esc(label(r.item))}</b><small>${esc(where(r.item))}${r.follow?' · requer acompanhamento':''}</small>${r.desc?`<p>${esc(r.desc)}</p>`:''}${r.loc?`<p><span style="color:var(--mute)">Local:</span> ${esc(r.loc)}</p>`:''}${r.rec?`<p><span style="color:var(--mute)">Orientação:</span> ${esc(r.rec)}</p>`:''}${r.resp?`<p><span style="color:var(--mute)">Responsável:</span> ${esc(r.resp)}</p>`:''}${phs(r).length?`<div class="rph">${phs(r).map((u,i)=>`<img src="${esc(psrc(u))}" alt="Foto ${i+1} do registro" loading="lazy">`).join('')}</div>`:''}</button>`).join('')});
+ CLS.forEach(([k,l])=>{if(!c[k].length)return;h+=`<div class="gh"><i class="dot c-${k}"></i>${l}</div>`+c[k].map(r=>`<button type="button" class="rc" data-edit="${r.id}"><b>${esc(label(r.item,r))}</b><small>${esc(where(r.item))}${r.follow?' · requer acompanhamento':''}</small>${r.desc?`<p>${esc(r.desc)}</p>`:''}${r.loc?`<p><span style="color:var(--mute)">Local:</span> ${esc(r.loc)}</p>`:''}${r.rec?`<p><span style="color:var(--mute)">Orientação:</span> ${esc(r.rec)}</p>`:''}${r.resp?`<p><span style="color:var(--mute)">Responsável:</span> ${esc(r.resp)}</p>`:''}${phs(r).length?`<div class="rph">${phs(r).map((u,i)=>`<img src="${esc(psrc(u))}" alt="Foto ${i+1} do registro" loading="lazy">`).join('')}</div>`:''}</button>`).join('')});
  $('pbody').innerHTML=h;$('cnt').textContent=ST.recs.length||'';
 }
 const fmtD=d=>d?d.split('-').reverse().join('/'):'sem data';
@@ -1005,7 +1019,7 @@ const showP=s=>{$('pan').hidden=!s;$('scrim').hidden=!s;if(s){PM='cur';panel()}}
 function report(o){
  o=o||ST;const v=o.visit;let t=`MONITORAMENTO TÉCNICO DE OBRAS — PRC EMPREENDIMENTOS\nObra: ${v.obra||'—'}\nData: ${v.data?v.data.split('-').reverse().join('/'):'—'}${v.resp?'\nResponsável pela visita: '+v.resp:''}${v.acomp?'\nAcompanhado por: '+v.acomp:''}\nRegistros: ${o.recs.length}\n`;
  CLS.forEach(([k,l])=>{const rs=o.recs.filter(r=>r.cls===k);if(!rs.length)return;t+=`\n${l.toUpperCase()} (${rs.length})\n`;
-  rs.forEach(r=>{t+=`• ${label(r.item)}${r.item!=='G'?` [${where(r.item)}]`:''}\n`;if(r.desc)t+=`  Situação: ${r.desc}\n`;if(r.loc)t+=`  Local: ${r.loc}\n`;if(r.rec)t+=`  Orientação: ${r.rec}\n`;if(r.resp)t+=`  Responsável: ${r.resp}\n`;if(r.follow)t+=`  Requer acompanhamento\n`})});
+  rs.forEach(r=>{t+=`• ${label(r.item,r)}${r.item!=='G'?` [${where(r.item)}]`:''}\n`;if(r.desc)t+=`  Situação: ${r.desc}\n`;if(r.loc)t+=`  Local: ${r.loc}\n`;if(r.rec)t+=`  Orientação: ${r.rec}\n`;if(r.resp)t+=`  Responsável: ${r.resp}\n`;if(r.follow)t+=`  Requer acompanhamento\n`})});
  return t;
 }
 /* formulário */
@@ -1014,9 +1028,9 @@ const openD=d=>d.showModal?d.showModal():d.setAttribute('open','');
 const closeD=d=>d.close?d.close():d.removeAttribute('open');
 function form(item,rid){
  const r=rid?ST.recs.find(x=>x.id===rid):null;cur={item:r?r.item:item,id:r?.id||null};cc=r?.cls||null;ph=[...phs(r)];
- $('ft').textContent=r?'Editar registro':'Registrar observação';$('fp').textContent=label(cur.item);
+ $('ft').textContent=r?'Editar registro':'Registrar observação';$('fp').textContent=XA[cur.item]?`${XA[cur.item]} · Informações adicionais (somente neste relatório)`:label(cur.item);
  $('cls').innerHTML=OPT.map(([k,l])=>`<button type="button" class="co" data-cls="${k}" aria-pressed="${cc===k}"><i class="dot c-${k}"></i>${l}</button>`).join('');
- $('f-desc').value=r?.desc||'';$('f-loc').value=r?.loc||'';$('f-rec').value=r?.rec||'';$('f-resp').value=r?.resp||'';$('f-fw').checked=!!r?.follow;
+ $('f-titw').hidden=!XA[cur.item];$('f-tit').value=r?.tit||'';$('f-desc').value=r?.desc||'';$('f-loc').value=r?.loc||'';$('f-rec').value=r?.rec||'';$('f-resp').value=r?.resp||'';$('f-fw').checked=!!r?.follow;
  $('f-more').open=!!(r?.resp||r?.follow);$('f-del').hidden=!r;showPh();
  $('locs').innerHTML=[...new Set(ST.recs.map(x=>x.loc).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
  $('resps').innerHTML=[...new Set(ST.recs.map(x=>x.resp).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
@@ -1062,8 +1076,9 @@ $('f-phs').addEventListener('click',e=>{const b=e.target.closest('[data-phx]');i
 $('f-can').addEventListener('click',()=>closeD($('dlg')));
 $('f-ok').addEventListener('click',()=>{
  if(phBusy){toast('Aguarde: carregando as fotos…');return}
+ const tit=XA[cur.item]?$('f-tit').value.trim():'';if(XA[cur.item]&&!tit){toast('Informe o título da informação.');$('f-tit').focus();return}
  if(!cc){toast('Escolha a classificação.');return}
- const o={item:cur.item,cls:cc,desc:$('f-desc').value.trim(),loc:$('f-loc').value.trim(),rec:$('f-rec').value.trim(),resp:$('f-resp').value.trim(),follow:$('f-fw').checked,photos:[...ph],photo:ph[0]||null,ts:Date.now()};
+ const o={item:cur.item,...(tit?{tit}:{}),cls:cc,desc:$('f-desc').value.trim(),loc:$('f-loc').value.trim(),rec:$('f-rec').value.trim(),resp:$('f-resp').value.trim(),follow:$('f-fw').checked,photos:[...ph],photo:ph[0]||null,ts:Date.now()};
  let r=cur.id?ST.recs.find(x=>x.id===cur.id):null;
  if(r)Object.assign(r,o);else{r=Object.assign({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)},o);ST.recs.push(r)}
  if(!save()&&phs(r).length){setPhs(r,[]);save();toast('Registro salvo sem as fotos (sem espaço).')}else toast('Registro salvo.');
@@ -1130,7 +1145,7 @@ async function pdf(o){
  const FX=34,PW=68,PH=55,PG=4;
  /* fotos do registro em linhas de duas, cada uma cabendo em PW×PH mm */
  const phRows=r=>{const a=[];phs(r).forEach(d=>{try{const p=doc.getImageProperties(d);let w=PW,h=w*p.height/p.width;if(h>PH){h=PH;w=h*p.width/p.height}a.push([d,w,h])}catch(e){}});const rows=[];for(let i=0;i<a.length;i+=2)rows.push(a.slice(i,i+2));return rows};
- const r0h=r=>{let hh=0;doc.setFont('helvetica','bold');doc.setFontSize(11);hh+=doc.splitTextToSize(fix(label(r.item)),CW-6).length*5.2+6;
+ const r0h=r=>{let hh=0;doc.setFont('helvetica','bold');doc.setFontSize(11);hh+=doc.splitTextToSize(fix(label(r.item,r)),CW-6).length*5.2+6;
   doc.setFontSize(9.5);[r.desc,r.loc,r.rec,r.resp].filter(Boolean).forEach(b=>hh+=doc.splitTextToSize(fix(b),CW-FX).length*4.6+0.6);
   if(r.follow)hh+=7;phRows(r).forEach(row=>hh+=Math.max(...row.map(x=>x[2]))+3);return Math.min(hh,H-60)};
  const sub=(t)=>{need(14);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(...NAVY);doc.text(fix(t),M,y+5);doc.setDrawColor(...GOLD);doc.setLineWidth(0.6);doc.line(M,y+7.5,M+14,y+7.5);doc.setLineWidth(0.2);y+=13};
@@ -1160,7 +1175,7 @@ async function pdf(o){
   need(r0h(rs[0])+22);doc.setFillColor(...PC[k]);doc.roundedRect(M,y,CW,8.5,1.5,1.5,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text(fix(l.toUpperCase()),M+4,y+5.8);doc.text(String(rs.length),W-M-4,y+5.8,{align:'right'});y+=14;
   for(const r of rs){
    {const hh=r0h(r);if(hh<H-40)need(hh+8)}
-   need(16);doc.setFillColor(...PC[k]);doc.circle(M+1.8,y+3.3,1.3,'F');txt(label(r.item),11,'bold',INK,6);
+   need(16);doc.setFillColor(...PC[k]);doc.circle(M+1.8,y+3.3,1.3,'F');txt(label(r.item,r),11,'bold',INK,6);
    if(r.item!=='G')txt(where(r.item),8.5,'normal',MUTE,6);y+=1.5;
    const f=[['SITUAÇÃO',r.desc],['LOCAL',r.loc],['ORIENTAÇÃO',r.rec],['RESPONSÁVEL',r.resp]].filter(x=>x[1]);
    for(const [a,b] of f){doc.setFont('helvetica','normal');doc.setFontSize(9.5);const ls=doc.splitTextToSize(fix(b),CW-FX);need(ls.length*4.6);doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...MUTE);doc.text(fix(a),M+6,y+3.6);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(...INK);ls.forEach((ln,i)=>doc.text(ln,M+FX,y+3.6+i*4.6));y+=ls.length*4.6+0.8}
@@ -1239,7 +1254,7 @@ async function pdfS(o){
  doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...NAVY);doc.text('EM RESUMO',M+7,y+6.5);
  doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(...INK);ml.forEach((l,i)=>doc.text(l,M+7,y+12+i*5));y+=mh+10;
  /* principais pontos: lista curta na 1ª página, se couber */
- {const blk=cnt.filter(([,n])=>n).map(([k])=>{const rs=o.recs.filter(r=>r.cls===k);return [k,rs.slice(0,3).map(r=>{const l=lines(label(r.item)+(r.desc?' - '+r.desc:''),9.5,CW-14);return l.length>1?l[0].replace(/\s+\S*$/,'')+'…':l[0]}),rs.length-3]});
+ {const blk=cnt.filter(([,n])=>n).map(([k])=>{const rs=o.recs.filter(r=>r.cls===k);return [k,rs.slice(0,3).map(r=>{const l=lines(label(r.item,r)+(r.desc?' - '+r.desc:''),9.5,CW-14);return l.length>1?l[0].replace(/\s+\S*$/,'')+'…':l[0]}),rs.length-3]});
   const hh=12+blk.reduce((t,[,a,m])=>t+8+a.length*5+(m>0?5:0),0);
   if(blk.length&&y+hh<H-22){doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(...NAVY);doc.text(fix('Principais pontos'),M,y+5);doc.setDrawColor(...GOLD);doc.setLineWidth(0.6);doc.line(M,y+7.5,M+14,y+7.5);doc.setLineWidth(0.2);y+=14;
    blk.forEach(([k,a,m])=>{doc.setFillColor(...PC[k]);doc.circle(M+1.8,y+1.4,1.6,'F');doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(...PC[k]);doc.text(fix(SIMP[k].t),M+6,y+2.8);y+=7;
@@ -1253,7 +1268,7 @@ async function pdfS(o){
   const m=/^([SH])(\d+)/.exec(id);if(m){const sv=(m[1]==='S'?D.serv:D.serh)[m[2]-1];if(!sv)return null;return ['SERVIÇO',m[1]==='S'?`${sv.code?sv.code+'. ':''}${cap(sv.n)} · Vagão ${sv.v} (edificação)`:`${sv.code?sv.code+'. ':''}${cap(sv.n||sv.hdr)} (infraestrutura)`]}
   const x=IDX[id];return x?['ÁREA',`${x.fn} · ${cap(String(x.grp||'').replace(/^\d+\.\s*/,''))}`]:null};
  const svH=r=>svc(r.item)?lines(svc(r.item)[1],9,CW-12-24).length*4.2+2:0;
- const cardH=r=>{const th=lines(label(r.item),11,CW-12,'bold').length*5.2+svH(r),fh=[r.desc,r.loc,r.rec].filter(Boolean).reduce((t,b)=>t+lines(b,10,CW-12-28).length*4.8+1.5,0),ps=phs(r).slice(0,MXP).map(phSz).filter(Boolean),ph=ps.length?Math.max(...ps.map(x=>x[2]))+6:0;return 7+th+1+fh+(r.follow?7:0)+ph+(phs(r).length>MXP?5:0)+8};
+ const cardH=r=>{const th=lines(label(r.item,r),11,CW-12,'bold').length*5.2+svH(r),fh=[r.desc,r.loc,r.rec].filter(Boolean).reduce((t,b)=>t+lines(b,10,CW-12-28).length*4.8+1.5,0),ps=phs(r).slice(0,MXP).map(phSz).filter(Boolean),ph=ps.length?Math.max(...ps.map(x=>x[2]))+6:0;return 7+th+1+fh+(r.follow?7:0)+ph+(phs(r).length>MXP?5:0)+8};
  let sn=0;
  for(const [k,n] of cnt){if(!n)continue;sn++;const rs=o.recs.filter(r=>r.cls===k);
   need(22+Math.min(cardH(rs[0]),H-80));
@@ -1261,7 +1276,7 @@ async function pdfS(o){
   doc.setFontSize(10);doc.text(fix(pl(k,n)),W-M-5,y+7.4,{align:'right'});y+=14;
   doc.setFont('helvetica','italic');doc.setFontSize(9);doc.setTextColor(...MUTE);doc.text(fix(SIMP[k].e),M,y+3);y+=8;
   rs.forEach((r,i)=>{
-   const tl=lines(label(r.item),11,CW-12,'bold');
+   const tl=lines(label(r.item,r),11,CW-12,'bold');
    const fl=[['O que vimos',r.desc],['Onde',r.loc],['O que fazer',r.rec]].filter(x=>x[1]).map(([a,b])=>[a,lines(b,10,CW-12-28)]);
    const ps=phs(r).slice(0,MXP).map(phSz).filter(Boolean),prow=ps.length?[ps]:[];
    need(Math.min(cardH(r),H-40));
