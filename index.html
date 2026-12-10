@@ -93,6 +93,8 @@ header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;paddin
 .start input{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;background:var(--bg);min-height:48px}
 .start input:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px var(--accbg)}
 .btn.big{width:100%;min-height:54px;font-size:17px;margin:20px 0 6px;border-radius:14px}
+#s-new{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin:4px 0 0;border-radius:14px;gap:8px;font-size:16px;color:var(--acc)}
+#s-new svg{width:19px;height:19px}
 #s-hist,#s-cad{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;min-height:48px;background:var(--card);border-radius:14px;box-shadow:var(--sh)}
 /* cadastros e seleção */
 #s-cad svg{width:19px;height:19px}
@@ -374,6 +376,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-heigh
  <label class="fl" for="s-resp">Responsável pela visita</label><div class="cb"><input type="text" id="s-resp" placeholder="Escolha ou digite (opcional)"></div>
  <label class="fl" for="s-acomp">Acompanhado por</label><input type="text" id="s-acomp" placeholder="Opcional (engenheiro, mestre…)">
  <button class="btn pri big" id="s-go" type="button">Iniciar visita</button>
+ <button class="btn" id="s-new" type="button" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Iniciar uma nova visita</button>
  </div>
  <button class="lnk" id="s-hist" type="button"></button>
  <button class="lnk" id="s-cad" type="button"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 14.3a5 5 0 0 1 3 4.7"/></svg>Obras e responsáveis</button>
@@ -968,7 +971,7 @@ function screen(){const was=$('start').hidden;$('s-go').textContent=ST.recs.leng
  const tb=MON&&MT==='tab'&&DK.matches;$('tabB').toggleAttribute('aria-current',tb);if(tb){$('tabB').setAttribute('aria-current','page');$('monB').removeAttribute('aria-current')}dash();
  if(!ST.started){const v=ST.visit;if(was){$('s-obra').value=v.obra||'';$('s-data').value=v.data||new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);$('s-resp').value=v.resp||ST.lastResp||(ST.hist.length?ST.hist[ST.hist.length-1].visit.resp||'':'');$('s-acomp').value=v.acomp||'';}
   const all=[ST.visit,...ST.hist.map(h=>h.visit)];$('obras').innerHTML=[...new Set(all.map(x=>x.obra).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');$('resps2').innerHTML=[...new Set(all.map(x=>x.resp).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
-  $('s-hist').textContent=ST.hist.length?`Visitas anteriores (${ST.hist.length})`:'';$('s-hist').hidden=!ST.hist.length}}
+  $('s-hist').textContent=ST.hist.length?`Visitas anteriores (${ST.hist.length})`:'';$('s-hist').hidden=!ST.hist.length;$('s-new').hidden=!hasCur()}}
 /* painel inicial: monitorias em andamento (a deste aparelho e as abertas por outros, recebidas na sincronização) */
 const updAt=o=>Math.max(o.visit.mt||0,...o.recs.map(r=>r.ts||0));
 function ongoing(){const a=[];if(ST.visit.vid&&hasCur())a.push({cur:true,id:ST.visit.vid,visit:ST.visit,recs:ST.recs});
@@ -1376,6 +1379,12 @@ $('s-go').addEventListener('click',async()=>{const o=$('s-obra').value.trim();if
  if(!await offerNew('obras',o))return;await offerNew('resps',$('s-resp').value.trim());
  ST.visit={...ST.visit,mt:Date.now(),obra:o,data:$('s-data').value,resp:$('s-resp').value.trim(),acomp:$('s-acomp').value.trim()};ST.lastResp=ST.visit.resp||ST.lastResp;if(!ST.visit.vid)ST.visit.vid=nid();ST.started=true;save();V='E';open={};openIt=null;syncVisit();render();scrollTo({top:0})});
 $('vsum').addEventListener('click',()=>{ST.started=false;screen();});
+/* nova visita: a atual fica guardada em andamento (em "Visitas anteriores"), sem perder nada, e o formulário volta em branco */
+$('s-new').addEventListener('click',()=>{if(!hasCur())return;const nm=ST.visit.obra||'obra não informada';
+ ask('Iniciar uma nova visita?',`A visita de ${nm} continua em andamento e fica em “Visitas anteriores”, onde pode ser aberta de novo.`,()=>{
+  archive(true);if(!save())return;syncVisit();
+  $('s-obra').value='';$('s-data').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);$('s-resp').value=ST.lastResp||'';$('s-acomp').value='';
+  panel();render();scrollTo({top:0});$('s-obra').focus();toast('Visita anterior guardada. Preencha os dados da nova visita.')})});
 $('s-hist').addEventListener('click',()=>{$('pan').hidden=false;$('scrim').hidden=false;PM='hist';panel()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pan').hidden)showP(false)});
 try{navigator.storage?.persist?.()}catch(e){}
