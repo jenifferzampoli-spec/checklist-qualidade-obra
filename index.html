@@ -892,6 +892,11 @@ D.serv.forEach((s,si)=>{IDX[`S${si+1}`]={fn:'Serviços edificação (Verticais)'
 const XA={EA:'Escritório',CA:'Campo'};Object.entries(XA).forEach(([k,fn])=>IDX[k]={fn,grp:'Informações adicionais',num:'',t:'Informação adicional'});
 const label=(id,r)=>id==='G'?'Observação geral':XA[id]?(r?.tit||'Informação adicional'):`${IDX[id].num?IDX[id].num+' ':''}${IDX[id].t}`;
 const where=id=>id==='G'?'':`${IDX[id].fn} · ${IDX[id].grp}`;
+/* relatório agrupado por área (Escritório, Campo, Serviços) e, dentro de cada área, positivos → melhorias → desvios */
+const AREAS=[['esc','Escritório'],['cam','Campo'],['ser','Serviços'],['ger','Observações gerais']];
+const areaOf=id=>/^E/.test(id)?'esc':/^C/.test(id)?'cam':/^[SH]/.test(id)?'ser':'ger';
+const byArea=recs=>AREAS.map(([a,l])=>[a,l,recs.filter(r=>areaOf(r.item)===a)]).filter(x=>x[2].length);
+const CORD=['pos','mel','des','na'];
 const recsOf=id=>ST.recs.filter(r=>r.item===id);
 const dots=id=>{const r=recsOf(id);return r.length?`<span class="dots">${r.map(x=>`<i class="dot c-${x.cls}" title="${esc(CN[x.cls])}"></i>`).join('')}</span>`:''};
 const mine=id=>{const r=recsOf(id);return r.length?`<div class="mine">${r.map(x=>`<button type="button" data-edit="${x.id}"><i class="dot c-${x.cls}"></i><span>${x.tit?`<b>${esc(x.tit)}</b> · `:''}${esc(CN[x.cls])}${x.desc?' — '+esc(x.desc):''}</span></button>`).join('')}</div>`:''};
@@ -1021,8 +1026,9 @@ async function copyText(r,msg){try{await navigator.clipboard.writeText(r);toast(
 const showP=s=>{$('pan').hidden=!s;$('scrim').hidden=!s;if(s){PM='cur';panel()}};
 function report(o){
  o=o||ST;const v=o.visit;let t=`MONITORAMENTO TÉCNICO DE OBRAS — PRC EMPREENDIMENTOS\nObra: ${v.obra||'—'}\nData: ${v.data?v.data.split('-').reverse().join('/'):'—'}${v.resp?'\nResponsável pela visita: '+v.resp:''}${v.acomp?'\nAcompanhado por: '+v.acomp:''}\nRegistros: ${o.recs.length}\n`;
- CLS.forEach(([k,l])=>{const rs=o.recs.filter(r=>r.cls===k);if(!rs.length)return;t+=`\n${l.toUpperCase()} (${rs.length})\n`;
-  rs.forEach(r=>{t+=`• ${label(r.item,r)}${r.item!=='G'?` [${where(r.item)}]`:''}\n`;if(r.desc)t+=`  Situação: ${r.desc}\n`;if(r.loc)t+=`  Local: ${r.loc}\n`;if(r.rec)t+=`  Orientação: ${r.rec}\n`;if(r.resp)t+=`  Responsável: ${r.resp}\n`;if(r.follow)t+=`  Requer acompanhamento\n`})});
+ byArea(o.recs).forEach(([,al,ars])=>{t+=`\n===== ${al.toUpperCase()} (${ars.length}) =====\n`;
+ CORD.forEach(k=>{const l=CN[k],rs=ars.filter(r=>r.cls===k);if(!rs.length)return;t+=`\n${l.toUpperCase()} (${rs.length})\n`;
+  rs.forEach(r=>{t+=`• ${label(r.item,r)}${r.item!=='G'?` [${where(r.item)}]`:''}\n`;if(r.desc)t+=`  Situação: ${r.desc}\n`;if(r.loc)t+=`  Local: ${r.loc}\n`;if(r.rec)t+=`  Orientação: ${r.rec}\n`;if(r.resp)t+=`  Responsável: ${r.resp}\n`;if(r.follow)t+=`  Requer acompanhamento\n`})})});
  return t;
 }
 /* formulário */
@@ -1153,7 +1159,7 @@ async function pdf(o){
   if(r.follow)hh+=7;phRows(r).forEach(row=>hh+=Math.max(...row.map(x=>x[2]))+3);return Math.min(hh,H-60)};
  const sub=(t)=>{need(14);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(...NAVY);doc.text(fix(t),M,y+5);doc.setDrawColor(...GOLD);doc.setLineWidth(0.6);doc.line(M,y+7.5,M+14,y+7.5);doc.setLineWidth(0.2);y+=13};
  const cntOf=k=>o.recs.filter(r=>r.cls===k).length;
- const ORDER=['des','mel','pos','na'].map(k=>CLS.find(c=>c[0]===k)).filter(Boolean);
+ const ORDER=CORD.map(k=>CLS.find(c=>c[0]===k)).filter(Boolean);
  head(true);
  /* dados da visita */
  const cells=[['OBRA',v.obra],['DATA DA VISITA',v.data?fmtD(v.data):''],['RESPONSÁVEL PELA VISITA',v.resp],['ACOMPANHADO POR',v.acomp]].filter(c=>c[1]);
@@ -1168,13 +1174,19 @@ async function pdf(o){
  const fw=o.recs.filter(r=>r.follow).length;
  doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(...MUTE);
  doc.text(fix(`Total: ${o.recs.length} registro${o.recs.length>1?'s':''}`+(fw?`  ·  ${fw} requer${fw>1?'em':''} acompanhamento`:'')),M,y+3);y+=12;
- const areas={};o.recs.forEach(r=>{const a=r.item==='G'?'Observações gerais':(IDX[r.item]?.fn||'Outros');areas[a]=(areas[a]||0)+1});
  sub('Registros por área');
- Object.entries(areas).forEach(([a,n])=>{need(7);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...INK);doc.text(fix(a),M,y+4.5);doc.setFont('helvetica','bold');doc.text(String(n),M+90,y+4.5,{align:'right'});doc.setDrawColor(...LINE);doc.line(M,y+7,M+90,y+7);y+=8});
+ {const cols=[['pos','Positivos'],['mel','Melhorias'],['des','Desvios'],['na','N.A.'],['tot','Total']],cw=19,cx=i=>M+CW-(cols.length-1-i)*cw;
+  need(8);doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...MUTE);doc.text('ÁREA',M,y+4);cols.forEach(([k,l],i)=>{doc.setTextColor(...(PC[k]||MUTE));doc.text(fix(l.toUpperCase()),cx(i),y+4,{align:'right'})});doc.setDrawColor(...LINE);doc.line(M,y+6,M+CW,y+6);y+=7;
+  byArea(o.recs).forEach(([,al,ars])=>{need(8);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...INK);doc.text(fix(al),M,y+4.5);
+   cols.forEach(([k],i)=>{const n=k==='tot'?ars.length:ars.filter(r=>r.cls===k).length;doc.setFont('helvetica',k==='tot'?'bold':'normal');doc.setTextColor(...(n&&PC[k]?PC[k]:k==='tot'?INK:MUTE));doc.text(n?String(n):'–',cx(i),y+4.5,{align:'right'})});
+   doc.setDrawColor(...LINE);doc.line(M,y+7,M+CW,y+7);y+=8})}
  /* achados */
  doc.addPage();head(false);
  sub('Registros detalhados');
- for(const [k,l] of ORDER){const rs=o.recs.filter(r=>r.cls===k);if(!rs.length)continue;
+ for(const [,al,ars] of byArea(o.recs)){
+  {const f0=CORD.map(k=>ars.find(r=>r.cls===k)).find(Boolean);need(r0h(f0)+37)}
+  doc.setFillColor(...NAVY);doc.roundedRect(M,y,CW,10.5,1.5,1.5,'F');doc.setFillColor(...GOLD);doc.rect(M,y+10.5,CW,0.8,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(12.5);doc.text(fix(al.toUpperCase()),M+4,y+7.2);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text(fix(`${ars.length} registro${ars.length>1?'s':''}`),W-M-4,y+7.2,{align:'right'});y+=16;
+ for(const [k,l] of ORDER){const rs=ars.filter(r=>r.cls===k);if(!rs.length)continue;
   need(r0h(rs[0])+22);doc.setFillColor(...PC[k]);doc.roundedRect(M,y,CW,8.5,1.5,1.5,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text(fix(l.toUpperCase()),M+4,y+5.8);doc.text(String(rs.length),W-M-4,y+5.8,{align:'right'});y+=14;
   for(const r of rs){
    {const hh=r0h(r);if(hh<H-40)need(hh+8)}
@@ -1187,6 +1199,8 @@ async function pdf(o){
    y+=3;need(4);doc.setDrawColor(...LINE);doc.line(M,y,W-M,y);y+=5;
   }
   y+=3;
+ }
+ y+=4;
  }
  /* assinaturas */
  need(42);y+=12;doc.setDrawColor(...INK);doc.setLineWidth(0.3);doc.line(M,y,M+75,y);doc.line(M+99,y,M+174,y);doc.setLineWidth(0.2);
@@ -1217,7 +1231,7 @@ async function pdfS(o){
  o=await pdfPhotos(o);
  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),W=210,H=297,M=16,CW=W-2*M;let y=0;
  const v=o.visit,NAVY=[20,40,75],MUTE=[104,114,132],INK=[20,34,61],LIGHT=[244,246,250],LINE=[221,226,234],GOLD=[176,138,62];
- const KS=['des','mel','pos'],cnt=KS.map(k=>[k,o.recs.filter(r=>r.cls===k).length]),tot=cnt.reduce((t,[,n])=>t+n,0),nNA=o.recs.filter(r=>r.cls==='na').length;
+ const KS=['pos','mel','des'],cnt=KS.map(k=>[k,o.recs.filter(r=>r.cls===k).length]),tot=cnt.reduce((t,[,n])=>t+n,0),nNA=o.recs.filter(r=>r.cls==='na').length;
  const tint=(c,f)=>c.map(x=>Math.round(x+(255-x)*f));
  const head=first=>{
   if(first){doc.setFillColor(...NAVY);doc.rect(0,0,W,40,'F');doc.setFillColor(...GOLD);doc.rect(0,40,W,1.4,'F');
@@ -1248,9 +1262,9 @@ async function pdfS(o){
   ly+=23});
  y+=bh+8;
  /* em resumo: frase explicando o resultado */
- const pl=(k,n)=>`${n} ${SIMP[k].lb[n===1?0:1]}`,[nd,nm,np]=cnt.map(c=>c[1]),fw=o.recs.filter(r=>r.follow).length;
- let msg=`Nesta visita foram feitos ${tot} apontamento${tot===1?'':'s'}: ${pl('des',nd)}, ${pl('mel',nm)} e ${pl('pos',np)}. `;
- msg+=nd?`A prioridade é corrigir ${nd===1?'o desvio listado':'os '+nd+' desvios listados'} na próxima seção${fw?`; ${fw} ${fw===1?'registro requer':'registros requerem'} acompanhamento nas próximas visitas`:''}.`:(nm?'Não foram encontrados desvios. As oportunidades de melhoria indicam onde a obra pode evoluir.':'Não foram encontrados desvios nem oportunidades de melhoria. Parabéns à equipe!');
+ const pl=(k,n)=>`${n} ${SIMP[k].lb[n===1?0:1]}`,[np,nm,nd]=cnt.map(c=>c[1]),fw=o.recs.filter(r=>r.follow).length;
+ let msg=`Nesta visita foram feitos ${tot} apontamento${tot===1?'':'s'}: ${pl('pos',np)}, ${pl('mel',nm)} e ${pl('des',nd)}. `;
+ msg+=nd?`A prioridade é corrigir ${nd===1?'o desvio listado':'os '+nd+' desvios listados'} em cada área a seguir${fw?`; ${fw} ${fw===1?'registro requer':'registros requerem'} acompanhamento nas próximas visitas`:''}.`:(nm?'Não foram encontrados desvios. As oportunidades de melhoria indicam onde a obra pode evoluir.':'Não foram encontrados desvios nem oportunidades de melhoria. Parabéns à equipe!');
  if(np)msg+=` ${np===1?'O ponto positivo mostra':'Os pontos positivos mostram'} o que está funcionando bem e deve continuar.`;
  const ml=lines(msg,10.5,CW-14),mh=ml.length*5+12;need(mh);
  doc.setFillColor(...tint(NAVY,.9));doc.roundedRect(M,y,CW,mh,3,3,'F');doc.setFillColor(...NAVY);doc.rect(M,y,1.4,mh,'F');
@@ -1273,11 +1287,14 @@ async function pdfS(o){
  const svH=r=>svc(r.item)?lines(svc(r.item)[1],9,CW-12-24).length*4.2+2:0;
  const cardH=r=>{const th=lines(label(r.item,r),11,CW-12,'bold').length*5.2+svH(r),fh=[r.desc,r.loc,r.rec].filter(Boolean).reduce((t,b)=>t+lines(b,10,CW-12-28).length*4.8+1.5,0),ps=phs(r).slice(0,MXP).map(phSz).filter(Boolean),ph=ps.length?Math.max(...ps.map(x=>x[2]))+6:0;return 7+th+1+fh+(r.follow?7:0)+ph+(phs(r).length>MXP?5:0)+8};
  let sn=0;
- for(const [k,n] of cnt){if(!n)continue;sn++;const rs=o.recs.filter(r=>r.cls===k);
-  need(22+Math.min(cardH(rs[0]),H-80));
-  doc.setFillColor(...PC[k]);doc.roundedRect(M,y,CW,11,2,2,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(fix(`${sn}. ${SIMP[k].t}`),M+5,y+7.4);
-  doc.setFontSize(10);doc.text(fix(pl(k,n)),W-M-5,y+7.4,{align:'right'});y+=14;
-  doc.setFont('helvetica','italic');doc.setFontSize(9);doc.setTextColor(...MUTE);doc.text(fix(SIMP[k].e),M,y+3);y+=8;
+ for(const [,al,ars] of byArea(o.recs.filter(r=>KS.includes(r.cls)))){sn++;
+  {const f0=KS.map(k=>ars.find(r=>r.cls===k)).find(Boolean);need(36+Math.min(cardH(f0),H-80))}
+  doc.setFillColor(...NAVY);doc.roundedRect(M,y,CW,12,2,2,'F');doc.setFillColor(...GOLD);doc.rect(M,y+12,CW,0.8,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(fix(`${sn}. ${al}`),M+5,y+8.2);
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(fix(`${ars.length} apontamento${ars.length===1?'':'s'}`),W-M-5,y+8.2,{align:'right'});y+=18;
+ for(const k of KS){const rs=ars.filter(r=>r.cls===k),n=rs.length;if(!n)continue;
+  need(14+Math.min(cardH(rs[0]),H-80));
+  doc.setFillColor(...PC[k]);doc.roundedRect(M,y,CW,9,2,2,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(fix(SIMP[k].t),M+5,y+6.2);
+  doc.setFontSize(9.5);doc.text(fix(pl(k,n)),W-M-5,y+6.2,{align:'right'});y+=13;
   rs.forEach((r,i)=>{
    const tl=lines(label(r.item,r),11,CW-12,'bold');
    const fl=[['O que vimos',r.desc],['Onde',r.loc],['O que fazer',r.rec]].filter(x=>x[1]).map(([a,b])=>[a,lines(b,10,CW-12-28)]);
@@ -1296,6 +1313,7 @@ async function pdfS(o){
    y+=3;
    if(p0===doc.getNumberOfPages()){doc.setFillColor(...PC[k]);doc.rect(M,y0+2,1.4,y-y0-4,'F')}
    doc.setDrawColor(...LINE);doc.line(M,y,W-M,y);y+=5});
+  y+=4}
   y+=4}
  if(nNA){need(10);doc.setFont('helvetica','italic');doc.setFontSize(9);doc.setTextColor(...MUTE);doc.text(fix(`${nNA} ${nNA===1?'item marcado':'itens marcados'} como "Não avaliado / N.A." não ${nNA===1?'aparece':'aparecem'} neste resumo (veja o relatório completo).`),M,y+3,{maxWidth:CW});y+=10}
  const np2=doc.getNumberOfPages(),gen=new Date().toLocaleString('pt-BR');
