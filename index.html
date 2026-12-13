@@ -1160,20 +1160,21 @@ async function rel(o,simple){
  o=await pdfPhotos(o);
  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),W=210,H=297,M=18,CW=W-2*M;let y=0;
  const v=o.visit,DK=RB.dark,TL=RB.acc,INK=[33,33,33],MUTE=[112,112,112],LINE=[205,205,205],TRK=[238,238,238];
- const TIT=simple?'Resumo da Visita Técnica':'Relatório de Visita Técnica';
+ const TIT=simple?'Relatório de Monitoria - Resumo':'Relatório de Monitoria';
  const recs=simple?o.recs.filter(r=>r.cls!=='na'):o.recs,KS=simple?['pos','mel','des']:CORD;
- const LGD=logoPng('#3d303a');
+ const LGW=logoPng();
  const F=(st,sz,c)=>{doc.setFont('helvetica',st);doc.setFontSize(sz);doc.setTextColor(...c)};
  const L=(t,sz,w,st='normal')=>{doc.setFont('helvetica',st);doc.setFontSize(sz);return doc.splitTextToSize(fix(t),w)};
- const head=()=>{const lw=putLogo(doc,LGD,M,8.5,11.5),tx=M+(lw?lw+4:0);
-  F('bold',9.5,INK);doc.text('PRC Empreendimentos',tx,13.2);F('normal',8,MUTE);doc.text('Monitorias de Qualidade',tx,17.4);
-  F('bold',8.5,INK);doc.text(fix(TIT),W-M,13.2,{align:'right'});F('normal',8,MUTE);doc.text(fix((v.obra||'')+(v.data?'  |  '+fmtD(v.data):'')),W-M,17.4,{align:'right'});
-  doc.setDrawColor(...DK);doc.setLineWidth(0.35);doc.line(M,22,W-M,22);doc.setLineWidth(0.2);y=30};
- const need=h=>{if(y+h>H-22){doc.addPage();head();return true}return false};
+ const head=first=>{doc.setFillColor(...DK);
+  if(first){doc.rect(0,0,W,30,'F');doc.setFillColor(...TL);doc.rect(0,30,W,1.2,'F');
+   const lw=putLogo(doc,LGW,M,7,16),tx=M+(lw?lw+7:0);if(lw){doc.setFillColor(...TL);doc.rect(M+lw+3.5,7.5,0.4,15,'F')}
+   F('bold',7.5,TL);doc.text('MONITORIAS DE QUALIDADE',tx,11.2);F('bold',16,[255,255,255]);doc.text(fix(TIT),tx,19.2);
+   F('normal',9,[222,214,220]);doc.text(fix((v.obra||'')+(v.data?'  |  '+fmtD(v.data):'')),tx,25);y=40}
+  else{doc.rect(0,0,W,13,'F');doc.setFillColor(...TL);doc.rect(0,13,W,0.8,'F');const lw=putLogo(doc,LGW,M,2.6,7.8);
+   F('normal',8.5,[255,255,255]);doc.text(fix(TIT),M+(lw?lw+4:0),8.6);doc.text(fix((v.obra||'')+(v.data?'  |  '+fmtD(v.data):'')),W-M,8.6,{align:'right'});y=23}};
+ const need=h=>{if(y+h>H-22){doc.addPage();head(false);return true}return false};
  const sec=t=>{need(18);F('bold',10.5,DK);doc.text(fix(t.toUpperCase()),M,y+4);doc.setDrawColor(...TL);doc.setLineWidth(0.6);doc.line(M,y+6.2,W-M,y+6.2);doc.setLineWidth(0.2);y+=11};
- head();
- F('bold',17,INK);doc.text(fix(TIT),M,y+6);y+=11;
- F('normal',10.5,MUTE);doc.text(fix(v.obra||''),M,y+3);y+=11;
+ head(true);
  /* 1. identificação */
  sec('1. Identificação');
  const fw=recs.filter(r=>r.follow).length;
