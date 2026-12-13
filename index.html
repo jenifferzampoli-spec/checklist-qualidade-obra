@@ -1133,6 +1133,14 @@ async function saveFile(blob,nm,msg){
  dlFile(blob,nm);if(msg)toast(msg);return true;
 }
 /* ---------- relatório PDF ---------- */
+/* cores do relatório (as do app) e logo da empresa, desenhado em branco a partir do SVG do cabeçalho */
+const RB={dark:[61,48,58],acc:[49,183,188]},LGR=106.7/91.1;
+let LGC=null;
+function logoPng(){if(LGC)return LGC;try{const d=document.querySelector('.logo path')?.getAttribute('d');if(!d)return null;
+ const S=8,c=document.createElement('canvas');c.width=Math.round(106.7*S);c.height=Math.round(91.1*S);const g=c.getContext('2d');
+ g.setTransform(S,0,0,S,-17.8*S,-15.4*S);g.fillStyle='#fff';g.fill(new Path2D(d),'evenodd');LGC=c.toDataURL('image/png')}catch(e){LGC=null}return LGC}
+/* logo com altura h (mm); devolve a largura ocupada */
+const putLogo=(doc,LG,x,y,h)=>{if(!LG)return 0;try{doc.addImage(LG,'PNG',x,y,h*LGR,h);return h*LGR}catch(e){return 0}};
 const imgFmt=d=>/^data:image\/png/.test(d)?'PNG':/^data:image\/webp/.test(d)?'WEBP':'JPEG';
 const PC={pos:[47,106,84],mel:[46,91,140],ate:[148,112,31],des:[154,58,47],na:[138,145,156]};
 const fix=t=>String(t??'').replace(/↔/g,'<->').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x00-\xFF€‚ƒ„…†‡ˆ‰Š‹ŒŽ•–—˜™š›œžŸ]/g,'');
@@ -1141,13 +1149,14 @@ async function pdf(o){
  if(!o.recs.length){toast('Não há registros nesta visita.');return}
  o=await pdfPhotos(o);
  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),W=210,H=297,M=18,CW=W-2*M;let y=0;
- const v=o.visit,NAVY=[20,40,75],MUTE=[104,114,132],INK=[20,34,61],LIGHT=[244,246,250],LINE=[221,226,234],GOLD=[176,138,62];
+ const v=o.visit,NAVY=RB.dark,MUTE=[104,114,132],INK=[20,34,61],LIGHT=[244,246,250],LINE=[221,226,234],GOLD=RB.acc,LG=logoPng();
  const head=first=>{
   if(first){doc.setFillColor(...NAVY);doc.rect(0,0,W,42,'F');doc.setFillColor(...GOLD);doc.rect(0,42,W,1.4,'F');
-   doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.text('PRC  |  MONITORAMENTO TÉCNICO DE OBRAS',M,15);
-   doc.setFontSize(23);doc.text(fix('Relatório de Visita Técnica'),M,29);
-   doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(200,210,228);doc.text(fix(v.obra||''),M,37);y=54}
-  else{doc.setFillColor(...NAVY);doc.rect(0,0,W,13,'F');doc.setFillColor(...GOLD);doc.rect(0,13,W,0.8,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('PRC',M,8.6);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text(fix('Relatório de Visita Técnica'),M+11,8.6);doc.text(fix((v.obra||'')+(v.data?' · '+fmtD(v.data):'')),W-M,8.6,{align:'right'});y=23}
+   const lw=putLogo(doc,LG,M,10,22),tx=M+(lw?lw+9:0);if(lw){doc.setFillColor(...GOLD);doc.rect(M+lw+4.5,11,0.5,20,'F')}
+   doc.setTextColor(...GOLD);doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.text('MONITORAMENTO TÉCNICO DE OBRAS',tx,15);
+   doc.setTextColor(255);doc.setFontSize(23);doc.text(fix('Relatório de Visita Técnica'),tx,29);
+   doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(222,214,220);doc.text(fix(v.obra||''),tx,37);y=54}
+  else{doc.setFillColor(...NAVY);doc.rect(0,0,W,13,'F');doc.setFillColor(...GOLD);doc.rect(0,13,W,0.8,'F');doc.setTextColor(255);const lw=putLogo(doc,LG,M,2.6,7.8);if(!lw){doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('PRC',M,8.6)}doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text(fix('Relatório de Visita Técnica'),M+(lw?lw+4:11),8.6);doc.text(fix((v.obra||'')+(v.data?' · '+fmtD(v.data):'')),W-M,8.6,{align:'right'});y=23}
  };
  const need=h=>{if(y+h>H-20){doc.addPage();head(false)}};
  const txt=(t,size,style,color,indent=0,lh=1.35)=>{doc.setFont('helvetica',style);doc.setFontSize(size);doc.setTextColor(...color);const ls=doc.splitTextToSize(fix(t),CW-indent);const step=size*0.3528*lh;ls.forEach(l=>{need(step);doc.text(l,M+indent,y+step*0.8);y+=step})};
@@ -1230,15 +1239,16 @@ async function pdfS(o){
  toast('Preparando o relatório simplificado…');
  o=await pdfPhotos(o);
  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),W=210,H=297,M=16,CW=W-2*M;let y=0;
- const v=o.visit,NAVY=[20,40,75],MUTE=[104,114,132],INK=[20,34,61],LIGHT=[244,246,250],LINE=[221,226,234],GOLD=[176,138,62];
+ const v=o.visit,NAVY=RB.dark,MUTE=[104,114,132],INK=[20,34,61],LIGHT=[244,246,250],LINE=[221,226,234],GOLD=RB.acc,LG=logoPng();
  const KS=['pos','mel','des'],cnt=KS.map(k=>[k,o.recs.filter(r=>r.cls===k).length]),tot=cnt.reduce((t,[,n])=>t+n,0),nNA=o.recs.filter(r=>r.cls==='na').length;
  const tint=(c,f)=>c.map(x=>Math.round(x+(255-x)*f));
  const head=first=>{
   if(first){doc.setFillColor(...NAVY);doc.rect(0,0,W,40,'F');doc.setFillColor(...GOLD);doc.rect(0,40,W,1.4,'F');
-   doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.text('PRC  |  MONITORAMENTO TÉCNICO DE OBRAS',M,14);
-   doc.setFontSize(22);doc.text(fix('Resumo da Visita'),M,27);
-   doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(200,210,228);doc.text(fix(v.obra||''),M,35);y=50}
-  else{doc.setFillColor(...NAVY);doc.rect(0,0,W,13,'F');doc.setFillColor(...GOLD);doc.rect(0,13,W,0.8,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('PRC',M,8.6);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text(fix('Resumo da Visita'),M+11,8.6);doc.text(fix((v.obra||'')+(v.data?' · '+fmtD(v.data):'')),W-M,8.6,{align:'right'});y=22}};
+   const lw=putLogo(doc,LG,M,9,21),tx=M+(lw?lw+9:0);if(lw){doc.setFillColor(...GOLD);doc.rect(M+lw+4.5,10,0.5,19,'F')}
+   doc.setTextColor(...GOLD);doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.text('MONITORAMENTO TÉCNICO DE OBRAS',tx,14);
+   doc.setTextColor(255);doc.setFontSize(22);doc.text(fix('Resumo da Visita'),tx,27);
+   doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(222,214,220);doc.text(fix(v.obra||''),tx,35);y=50}
+  else{doc.setFillColor(...NAVY);doc.rect(0,0,W,13,'F');doc.setFillColor(...GOLD);doc.rect(0,13,W,0.8,'F');doc.setTextColor(255);const lw=putLogo(doc,LG,M,2.6,7.8);if(!lw){doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('PRC',M,8.6)}doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text(fix('Resumo da Visita'),M+(lw?lw+4:11),8.6);doc.text(fix((v.obra||'')+(v.data?' · '+fmtD(v.data):'')),W-M,8.6,{align:'right'});y=22}};
  const need=h=>{if(y+h>H-18){doc.addPage();head(false);return true}return false};
  const lines=(t,size,w,style='normal')=>{doc.setFont('helvetica',style);doc.setFontSize(size);return doc.splitTextToSize(fix(t),w)};
  head(true);
