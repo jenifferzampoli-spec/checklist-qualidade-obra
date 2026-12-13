@@ -267,9 +267,12 @@ summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-heigh
 .ff .sp{display:none}
 .ff #f-del{padding:0 6px}
 #cdlg .ff{border-top:0}
-.toast{position:fixed;left:50%;bottom:calc(var(--nav) + var(--sab) + 16px);transform:translateX(-50%);background:#1d2a40;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;z-index:60;box-shadow:0 6px 24px rgba(10,20,40,.3);max-width:calc(100% - 32px);text-align:center;animation:tin .2s ease-out}
+.toast{position:fixed;inset:auto;margin:0;border:0;left:50%;bottom:calc(var(--nav) + var(--sab) + 16px);transform:translateX(-50%);background:#1d2a40;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;z-index:60;box-shadow:0 6px 24px rgba(10,20,40,.3);max-width:calc(100% - 32px);text-align:center;animation:tin .2s ease-out}
 
 .pan:not([hidden])~.toast{bottom:auto;top:calc(68px + var(--sat))}
+body:has(dialog[open]) .toast{bottom:auto;top:calc(16px + var(--sat,0px));pointer-events:none}
+.need{animation:need 1.2s ease-out;border-radius:12px}
+@keyframes need{0%,60%{box-shadow:0 0 0 3px #d64545}100%{box-shadow:0 0 0 3px transparent}}
 @keyframes tin{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translateX(-50%)}}
 /* celular */
 @media(max-width:600px){.more{padding-left:16px}.more dl{grid-template-columns:1fr;gap:0}.more dt{margin-top:8px}.more .regl{width:100%}}
@@ -445,7 +448,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-heigh
 </dialog>
 <dialog id="cdlg"><div class="fh"><h3 id="ct"></h3><p id="cp"></p></div><div class="ff"><span class="sp"></span><button class="btn" id="cn" type="button">Cancelar</button><button class="btn pri" id="cy" type="button">Confirmar</button></div></dialog>
 <datalist id="locs"></datalist><datalist id="resps"></datalist>
-<div class="toast" id="toast" hidden></div>
+<div class="toast" id="toast" popover="manual" role="status" aria-live="polite" hidden></div>
 <div class="lb" id="lb" hidden role="dialog" aria-label="Foto ampliada"><img id="lbImg" alt=""><button type="button" class="lbb lbp" id="lbP" aria-label="Foto anterior">‹</button><button type="button" class="lbb lbn" id="lbN" aria-label="Próxima foto">›</button><button type="button" class="lbb lbx" id="lbX" aria-label="Fechar">×</button><span class="lbc" id="lbC"></span></div>
 <script>/** @license
  *
@@ -874,7 +877,10 @@ const phs=r=>Array.isArray(r?.photos)?r.photos.filter(Boolean):(r?.photo?[r.phot
 const setPhs=(r,a)=>{r.photos=a;r.photo=a[0]||null};
 /* fotos antigas (Vercel Blob) são exibidas pelo próprio domínio, que tem acesso ao armazenamento */
 const psrc=u=>/^https:\/\/[^/]+\.blob\.vercel-storage\.com\//.test(u)&&CAN?'/api/img?u='+encodeURIComponent(u):u;
-const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,Math.max(2400,m.length*55))};
+/* o aviso usa popover (camada superior) para aparecer também por cima das janelas modais abertas com showModal() */
+const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;if(t.showPopover){try{t.hidePopover()}catch(e){}try{t.showPopover()}catch(e){}}
+ clearTimeout(t._t);t._t=setTimeout(()=>{t.hidden=true;try{t.hidePopover&&t.hidePopover()}catch(e){}},Math.max(2400,m.length*55))};
+const flag=el=>{el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('need');void el.offsetWidth;el.classList.add('need')};
 const chev='<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 3 5 5-5 5"/></svg>';
 /* computador: tela larga ativa o layout com menu lateral e coluna de detalhes */
 const DK=matchMedia('(min-width:1024px)');
@@ -1085,8 +1091,8 @@ $('f-phs').addEventListener('click',e=>{const b=e.target.closest('[data-phx]');i
 $('f-can').addEventListener('click',()=>closeD($('dlg')));
 $('f-ok').addEventListener('click',()=>{
  if(phBusy){toast('Aguarde: carregando as fotos…');return}
- const tit=XA[cur.item]?$('f-tit').value.trim():'';if(XA[cur.item]&&!tit){toast('Informe o título da informação.');$('f-tit').focus();return}
- if(!cc){toast('Escolha a classificação.');return}
+ const tit=XA[cur.item]?$('f-tit').value.trim():'';if(XA[cur.item]&&!tit){toast('Informe o título da informação.');flag($('f-tit'));$('f-tit').focus();return}
+ if(!cc){toast('Escolha a classificação.');flag($('cls'));return}
  const o={item:cur.item,...(tit?{tit}:{}),cls:cc,desc:$('f-desc').value.trim(),loc:$('f-loc').value.trim(),rec:$('f-rec').value.trim(),resp:$('f-resp').value.trim(),follow:$('f-fw').checked,photos:[...ph],photo:ph[0]||null,ts:Date.now()};
  let r=cur.id?ST.recs.find(x=>x.id===cur.id):null;
  if(r)Object.assign(r,o);else{r=Object.assign({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)},o);ST.recs.push(r)}
