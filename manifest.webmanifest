@@ -1,6 +1,6 @@
 {
-  "name": "Monitoramento Técnico PRC",
-  "short_name": "Monitoramento PRC",
+  "name": "Monitorias de Qualidade em obra",
+  "short_name": "Monitorias",
   "description": "Checklist de qualidade e registro de visitas técnicas de obra",
   "lang": "pt-BR",
   "start_url": "/",

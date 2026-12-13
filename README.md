@@ -1,4 +1,4 @@
-# Monitoramento Técnico PRC — Checklist de Qualidade de Obra
+# Monitorias de Qualidade em obra — PRC
 
 PWA para checklist de qualidade e registro de visitas técnicas de obra.
 
