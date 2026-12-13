@@ -1160,7 +1160,7 @@ async function rel(o,simple){
  o=await pdfPhotos(o);
  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),W=210,H=297,M=18,CW=W-2*M;let y=0;
  const v=o.visit,DK=RB.dark,TL=RB.acc,INK=[33,33,33],MUTE=[112,112,112],LINE=[205,205,205],TRK=[238,238,238];
- const TIT=simple?'Relatório de Monitoria - Resumo':'Relatório de Monitoria';
+ const TIT='Relatório de Monitoria';
  const recs=simple?o.recs.filter(r=>r.cls!=='na'):o.recs,KS=simple?['pos','mel','des']:CORD;
  const LGW=logoPng();
  const F=(st,sz,c)=>{doc.setFont('helvetica',st);doc.setFontSize(sz);doc.setTextColor(...c)};
