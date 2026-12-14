@@ -84,6 +84,27 @@ header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;paddin
 .nb[aria-current=page]{color:var(--acc)}.nb[aria-current=page] .pill{background:var(--accbg)}
 .vmon .tab[aria-selected=true]{color:var(--mute)}.vmon .tab[aria-selected=true] .pill{background:none}
 .nb #mcnt{position:absolute;top:5px;left:calc(50% + 6px);font-style:normal;background:var(--acc);color:var(--card);border-radius:10px;padding:0 6px;font-size:11px;line-height:18px;min-width:18px;text-align:center;border:2px solid var(--card)}.nb #mcnt:empty{display:none}
+.nb #pacnt{position:absolute;top:5px;left:calc(50% + 6px);font-style:normal;background:var(--ate);color:#2a2229;border-radius:10px;padding:0 6px;font-size:11px;line-height:18px;min-width:18px;text-align:center;border:2px solid var(--card)}.nb #pacnt:empty{display:none}
+.nb .sl{display:none}
+@media(max-width:1023.98px){.nb .ll{display:none}.nb .sl{display:inline}}
+/* planos de ação */
+.pak{grid-template-columns:repeat(2,1fr)}
+.paf{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}.paf input,.paf select{flex:1 1 200px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;background:var(--card);color:var(--ink);min-height:44px}
+.paf .btn{flex:none;display:inline-flex;align-items:center;gap:8px;color:var(--acc)}
+.pac{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
+.pac.late{border-color:color-mix(in srgb,var(--des) 55%,var(--line))}
+.pah{display:flex;gap:10px;align-items:flex-start}.pah>div{flex:1;min-width:0}.pah b{display:block;font-size:15.5px;line-height:1.3}
+.pah small{display:block;color:var(--mute);font-size:13px;margin-top:2px;line-height:1.35}.pah p{margin:6px 0 0;font-size:14px;line-height:1.4}
+.pas{flex:none;font-size:12px;font-weight:600;border-radius:10px;padding:2px 9px;white-space:nowrap;background:var(--soft);color:var(--mute)}
+.pas.and{background:var(--accbg);color:var(--acc)}.pas.con{background:var(--ld1);color:var(--pos)}.pas.late{background:var(--desbg);color:var(--des)}
+.pag{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:10px}.pag label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--mute);min-width:0}
+.pag .w2{grid-column:1/-1}
+.pag input,.pag select{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:16px;font-weight:400;background:var(--bg);color:var(--ink);min-height:44px}
+.pag input:focus,.pag select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px var(--accbg)}
+.pac .acts{display:flex;justify-content:flex-end;margin-top:6px}
+.ck.pa{font-weight:600}.ck.pa input{accent-color:var(--acc)}
+.rc .pt2{display:inline-block;font-size:11px;font-weight:600;background:var(--accbg);color:var(--acc);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+@media(min-width:1024px){.pak{grid-template-columns:repeat(4,1fr)}.pag{grid-template-columns:2fr 1.2fr 1fr 1fr}.pag .w2{grid-column:auto}.pag input,.pag select{font-size:14.5px}.paf input,.paf select{font-size:14.5px}}
 .hero{display:flex;align-items:center;gap:14px;margin:4px 0 18px}
 .hero .ic{width:52px;height:52px;border-radius:16px;background:var(--accbg);color:var(--acc);display:grid;place-items:center}
 .hero .ic svg{width:28px;height:28px}
@@ -296,7 +317,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-heigh
  .nb{flex-direction:row;justify-content:flex-start;gap:10px;font-size:14.5px;min-height:46px;padding:0 10px 0 4px;border-radius:12px;width:100%;text-align:left}
  .nb .pill{width:42px;height:32px}
  .nb#tabB{margin-top:14px;border-top:1px solid var(--line);border-radius:0 0 12px 12px;padding-top:14px;min-height:60px}
- .nb #cnt,.nb #mcnt{position:static;margin-left:auto;border:0}
+ .nb #cnt,.nb #mcnt,.nb #pacnt{position:static;margin-left:auto;border:0}
  .tab[aria-selected=true],.nb[aria-current=page]{background:var(--accbg)}
  .tab[aria-selected=true] .pill,.nb[aria-current=page] .pill{background:none}
  .vmon .tab[aria-selected=true]{background:none}
@@ -405,6 +426,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-heigh
  <button class="nb tab" role="tab" data-v="S" type="button"><span class="pill"><svg class="i" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4Z"/></svg></span>Serviços</button>
  <button class="nb" id="openP" type="button"><span class="pill"><svg class="i" viewBox="0 0 24 24"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M8 11h8M8 15h5"/></svg></span>Esse registro<i id="cnt">0</i></button>
  <button class="nb" id="monB" type="button"><span class="pill"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>Monitorias<i id="mcnt"></i></button>
+ <button class="nb" id="paB" type="button"><span class="pill"><svg class="i" viewBox="0 0 24 24"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="m8.5 12.5 2 2 4-4"/><path d="M8.5 17.5h7"/></svg></span><span class="ll">Planos de ação</span><span class="sl">Planos</span><i id="pacnt"></i></button>
  <button class="nb dk" id="tabB" type="button"><span class="pill"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M9 9v11"/></svg></span>Todas as visitas</button>
  <button class="nb dk" id="cad2B" type="button"><span class="pill"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 14.3a5 5 0 0 1 3 4.7"/></svg></span>Obras e responsáveis</button>
 </div><p class="keys dk"><b>Atalhos</b><span><kbd>/</kbd> buscar</span><span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> salvar</span><span><kbd>Esc</kbd> fechar</span></p></nav>
@@ -434,6 +456,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-heigh
   <label class="fl" for="f-desc">Situação observada</label><textarea id="f-desc"></textarea>
   <label class="fl" for="f-loc">Local</label><input type="text" id="f-loc" list="locs" placeholder="Pavimento, ambiente ou frente">
   <label class="fl" for="f-rec">Orientação técnica (opcional)</label><textarea id="f-rec"></textarea>
+  <label class="ck pa"><input type="checkbox" id="f-pa">Requer plano de ação</label>
   <span class="fl">Fotos (opcional)</span>
   <div class="phr"><label class="btn" for="f-ph" style="display:inline-flex;align-items:center;cursor:pointer"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></svg>Adicionar fotos<input type="file" id="f-ph" accept="image/*" multiple hidden></label><span class="phh" id="f-phw" hidden>Carregando foto…</span><span class="phh dk">ou arraste / cole (Ctrl+V) aqui</span><div class="phs" id="f-phs"></div></div>
   <details id="f-more"><summary>Mais informações</summary>
@@ -956,7 +979,7 @@ function panel(){
  if(PM==='hist'){hist();return}
  const c={};CLS.forEach(([k])=>c[k]=ST.recs.filter(r=>r.cls===k));
  let h=ST.recs.length?`<p class="sum">${ST.recs.length} registro${ST.recs.length>1?'s':''} · ${CLS.filter(([k])=>c[k].length).map(([k,l])=>`${c[k].length} ${l.toLowerCase()}`).join(' · ')}</p>`:'<p class="sum">Nenhum registro ainda. Abra um item e toque em “Registrar observação”.</p>';
- CLS.forEach(([k,l])=>{if(!c[k].length)return;h+=`<div class="gh"><i class="dot c-${k}"></i>${l}</div>`+c[k].map(r=>`<button type="button" class="rc" data-edit="${r.id}"><b>${esc(label(r.item,r))}</b><small>${esc(where(r.item))}${r.follow?' · requer acompanhamento':''}</small>${r.desc?`<p>${esc(r.desc)}</p>`:''}${r.loc?`<p><span style="color:var(--mute)">Local:</span> ${esc(r.loc)}</p>`:''}${r.rec?`<p><span style="color:var(--mute)">Orientação:</span> ${esc(r.rec)}</p>`:''}${r.resp?`<p><span style="color:var(--mute)">Responsável:</span> ${esc(r.resp)}</p>`:''}${phs(r).length?`<div class="rph">${phs(r).map((u,i)=>`<img src="${esc(psrc(u))}" alt="Foto ${i+1} do registro" loading="lazy">`).join('')}</div>`:''}</button>`).join('')});
+ CLS.forEach(([k,l])=>{if(!c[k].length)return;h+=`<div class="gh"><i class="dot c-${k}"></i>${l}</div>`+c[k].map(r=>`<button type="button" class="rc" data-edit="${r.id}"><b>${esc(label(r.item,r))}</b><small>${esc(where(r.item))}${r.follow?' · requer acompanhamento':''}${paOn(r)?'<span class="pt2">plano de ação</span>':''}</small>${r.desc?`<p>${esc(r.desc)}</p>`:''}${r.loc?`<p><span style="color:var(--mute)">Local:</span> ${esc(r.loc)}</p>`:''}${r.rec?`<p><span style="color:var(--mute)">Orientação:</span> ${esc(r.rec)}</p>`:''}${r.resp?`<p><span style="color:var(--mute)">Responsável:</span> ${esc(r.resp)}</p>`:''}${phs(r).length?`<div class="rph">${phs(r).map((u,i)=>`<img src="${esc(psrc(u))}" alt="Foto ${i+1} do registro" loading="lazy">`).join('')}</div>`:''}</button>`).join('')});
  $('pbody').innerHTML=h;$('cnt').textContent=ST.recs.length||'';
 }
 const fmtD=d=>d?d.split('-').reverse().join('/'):'sem data';
@@ -973,7 +996,8 @@ function syncVisit(){const v=ST.visit;$('vsum').innerHTML=`<b>${esc(v.obra||'Obr
 let MON=false;
 function screen(){const was=$('start').hidden;$('s-go').textContent=ST.recs.length?'Continuar visita':'Iniciar visita';document.querySelector('#start h1').textContent=ST.recs.length?'Dados da visita':'Nova visita';$('start').hidden=!!ST.started||MON;$('app').hidden=!ST.started||MON;$('mon').hidden=!MON;$('openP').hidden=!ST.started;document.querySelectorAll('.tab').forEach(t=>t.hidden=!ST.started);$('visB').hidden=!!ST.started;document.body.classList.toggle('vmon',MON);
  $('monB').toggleAttribute('aria-current',MON);if(MON)$('monB').setAttribute('aria-current','page');$('visB').toggleAttribute('aria-current',!MON);if(!MON)$('visB').setAttribute('aria-current','page');
- const tb=MON&&MT==='tab'&&DK.matches;$('tabB').toggleAttribute('aria-current',tb);if(tb){$('tabB').setAttribute('aria-current','page');$('monB').removeAttribute('aria-current')}dash();
+ const tb=MON&&MT==='tab'&&DK.matches;$('tabB').toggleAttribute('aria-current',tb);if(tb){$('tabB').setAttribute('aria-current','page');$('monB').removeAttribute('aria-current')}
+ const pa=MON&&MT==='pa';$('paB').toggleAttribute('aria-current',pa);if(pa){$('paB').setAttribute('aria-current','page');$('monB').removeAttribute('aria-current')}dash();
  if(!ST.started){const v=ST.visit;if(was){$('s-obra').value=v.obra||'';$('s-data').value=v.data||new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);$('s-resp').value=v.resp||ST.lastResp||(ST.hist.length?ST.hist[ST.hist.length-1].visit.resp||'':'');$('s-acomp').value=v.acomp||'';}
   const all=[ST.visit,...ST.hist.map(h=>h.visit)];$('obras').innerHTML=[...new Set(all.map(x=>x.obra).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');$('resps2').innerHTML=[...new Set(all.map(x=>x.resp).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
   $('s-hist').textContent=ST.hist.length?`Visitas anteriores (${ST.hist.length})`:'';$('s-hist').hidden=!ST.hist.length;$('s-new').hidden=!hasCur()}}
@@ -987,7 +1011,8 @@ const nCls=(recs,k)=>recs.filter(r=>r.cls===k).length;
 const sbar=(recs,sm)=>{const n=recs.length;return `<div class="sbar${sm?' sm':''}" role="img" aria-label="${KORD.map(k=>`${nCls(recs,k)} ${esc(CN[k])}`).join(', ')}">${n?KORD.map(k=>{const c=nCls(recs,k);return c?`<i class="c-${k}" style="flex:${c}" title="${esc(CN[k])}: ${c} (${Math.round(c*100/n)}%)"></i>`:''}).join(''):''}</div>`};
 /* tela de monitorias: totais, ranking das obras com mais desvios + melhorias e cartões das visitas em andamento */
 let MT='dash',TS={k:'upd',d:-1};
-function dash(){const a=ongoing(),el=$('monBody');$('mcnt').textContent=a.length||'';if(!MON)return;
+function dash(){const a=ongoing(),el=$('monBody');$('mcnt').textContent=a.length||'';$('pacnt').textContent=allPA().filter(x=>x.r.pa.st!=='con').length||'';if(!MON)return;
+ $('mseg').style.display=MT==='pa'?'none':'';const hic=$('mon').querySelector('.hero .ic');hic.dataset.o=hic.dataset.o||hic.innerHTML;hic.innerHTML=MT==='pa'?$('paB').querySelector('.pill').innerHTML:hic.dataset.o;if(MT==='pa'){paV();return}
  const tb=MT==='tab'&&DK.matches;$('monT').textContent=tb?'Todas as visitas':'Monitorias em andamento';$('monL').textContent=tb?'Visitas em andamento e encerradas, deste aparelho e da equipe. Clique no título de uma coluna para ordenar.':'Visitas abertas por toda a equipe, atualizadas a cada sincronização.';
  $('mseg').querySelectorAll('[data-mt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mt===(tb?'tab':'dash')));
  if(tb){tabV();return}
@@ -1022,6 +1047,32 @@ function tabV(){const el=$('monBody');
  const sum=f=>rows.reduce((t,r)=>t+r[f],0);
  $('tft').innerHTML=rows.length>1?`<tr><td colspan="3">Total (${rows.length} visitas)</td><td class="n">${sum('n')}</td><td class="n">${sum('des')}</td><td class="n">${sum('mel')}</td><td class="n">${sum('pos')}</td><td class="n">${sum('fw')}</td><td></td></tr>`:'';
  $('tn').textContent=`${rows.length} de ${allV().length} visita${allV().length!==1?'s':''}`}
+/* planos de ação: registros marcados com "Requer plano de ação", de todas as visitas (deste aparelho e da equipe) */
+const paOn=r=>!!(r&&r.pa&&r.pa.on);
+const PAST={ab:'Em aberto',and:'Em andamento',con:'Concluída'};
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const paLate=p=>p.st!=='con'&&!!p.prazo&&p.prazo<today();
+function allPA(){const a=[];allV().forEach(o=>o.recs.forEach(r=>{if(paOn(r))a.push({o,r})}));return a}
+function paFind(vid,rid){const o=allV().find(x=>(x.visit.vid||x.id)===vid);return o&&o.recs.find(r=>r.id===rid)}
+function paSet(vid,rid,f,v){const r=paFind(vid,rid);if(!r)return;r.pa={...r.pa,[f]:v};r.ts=Date.now();save()}
+function paV(){const el=$('monBody');
+ $('monT').textContent='Planos de ação';$('monL').textContent='Registros marcados com “Requer plano de ação” em Escritório, Campo e Serviços, de todas as visitas da equipe.';
+ if(!$('paq')){el.innerHTML=`<div class="kpis pak" id="pak"></div><div class="paf"><input type="search" id="paq" placeholder="Buscar por obra, item ou responsável" aria-label="Buscar planos de ação"><select id="pas" aria-label="Situação"><option value="">Todas as situações</option><option value="open">Pendentes (não concluídas)</option><option value="late">Atrasadas</option><option value="ab">Em aberto</option><option value="and">Em andamento</option><option value="con">Concluídas</option></select><button type="button" class="btn" id="paX">${icRep}Exportar planilha</button></div><div id="pal"></div>`}
+ const all=allPA(),q=norm($('paq').value),fs=$('pas').value,n=f=>all.filter(f).length;
+ $('pak').innerHTML=[[all.length,'planos de ação'],[n(x=>x.r.pa.st!=='con'&&!paLate(x.r.pa)),'pendentes no prazo'],[n(x=>paLate(x.r.pa)),'atrasados'],[n(x=>x.r.pa.st==='con'),'concluídos']].map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+ const rows=all.filter(({o,r})=>{const p=r.pa,late=paLate(p);
+   if(fs==='open'&&p.st==='con')return false;if(fs==='late'&&!late)return false;if(['ab','and','con'].includes(fs)&&p.st!==fs)return false;
+   return !q||norm([o.visit.obra,label(r.item,r),where(r.item),r.desc,p.acao,p.resp||r.resp].join(' ')).includes(q)})
+  .sort((x,y)=>(paLate(y.r.pa)-paLate(x.r.pa))||((x.r.pa.st==='con')-(y.r.pa.st==='con'))||((x.r.pa.prazo||'9')<(y.r.pa.prazo||'9')?-1:(x.r.pa.prazo||'9')>(y.r.pa.prazo||'9')?1:0)||(y.r.ts||0)-(x.r.ts||0));
+ $('pal').innerHTML=rows.map(({o,r})=>{const p=r.pa,late=paLate(p),k=esc((o.visit.vid||o.id)+'|'+r.id),st=p.st||'ab';
+  return `<div class="pac${late?' late':''}"><div class="pah"><div><b><i class="dot c-${esc(r.cls||'na')}"></i> ${esc(label(r.item,r))}</b><small>${esc(where(r.item))} · ${esc(o.visit.obra||'Obra não informada')} · ${fmtD(o.visit.data)}</small>${r.desc?`<p>${esc(r.desc)}</p>`:''}</div><span class="pas ${late?'late':st}">${late?'Atrasada':PAST[st]}</span></div>
+  <div class="pag"><label class="w2">Ação a executar<input type="text" data-pak="${k}" data-paf="acao" value="${esc(p.acao||'')}" placeholder="${esc(r.rec||'Descreva a ação')}"></label><label>Responsável<input type="text" list="resps" data-pak="${k}" data-paf="resp" value="${esc(p.resp||'')}" placeholder="${esc(r.resp||'Nome')}"></label><label>Prazo<input type="date" data-pak="${k}" data-paf="prazo" value="${esc(p.prazo||'')}"></label><label>Situação<select data-pak="${k}" data-paf="st">${Object.entries(PAST).map(([v,l])=>`<option value="${v}"${v===st?' selected':''}>${l}</option>`).join('')}</select></label></div>
+  <div class="acts"><button type="button" class="lnk" data-paoff="${k}">Retirar do plano de ação</button></div></div>`}).join('')
+  ||`<p class="sum" style="margin-top:16px">${all.length?'Nenhum plano de ação com esses filtros.':'Nenhum registro marcado ainda. Ao registrar uma observação, marque “Requer plano de ação” para ela aparecer aqui.'}</p>`}
+function paRefresh(){const a=document.activeElement,k=a?.dataset?.pak,f=a?.dataset?.paf;paV();$('pacnt').textContent=allPA().filter(x=>x.r.pa.st!=='con').length||'';if(k){const e=document.querySelector(`[data-pak="${CSS.escape(k)}"][data-paf="${f}"]`);e&&e.focus()}}
+function paCSV(){const c=v=>`"${String(v??'').replace(/"/g,'""')}"`,hd=['Obra','Data da visita','Área','Item','Classificação','Situação observada','Local','Ação a executar','Responsável','Prazo','Situação'];
+ const ls=allPA().map(({o,r})=>{const p=r.pa;return [o.visit.obra,o.visit.data?fmtD(o.visit.data):'',where(r.item),label(r.item,r),CN[r.cls]||'',r.desc,r.loc,p.acao||r.rec||'',p.resp||r.resp||'',p.prazo?p.prazo.split('-').reverse().join('/'):'',paLate(p)?'Atrasada':PAST[p.st||'ab']].map(c).join(';')});
+ dlFile(new Blob(['﻿'+[hd.map(c).join(';'),...ls].join('\r\n')],{type:'text/csv;charset=utf-8'}),`planos-de-acao-${today()}.csv`)}
 async function copyText(r,msg){try{await navigator.clipboard.writeText(r);toast(msg)}catch(e){const ta=document.createElement('textarea');ta.value=r;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg)}catch(x){toast('Não foi possível copiar.')}ta.remove()}}
 const showP=s=>{$('pan').hidden=!s;$('scrim').hidden=!s;if(s){PM='cur';panel()}};
 function report(o){
@@ -1039,7 +1090,7 @@ function form(item,rid){
  const r=rid?ST.recs.find(x=>x.id===rid):null;cur={item:r?r.item:item,id:r?.id||null};cc=r?.cls||null;ph=[...phs(r)];
  $('ft').textContent=r?'Editar registro':'Registrar observação';$('fp').textContent=XA[cur.item]?`${XA[cur.item]} · Informações adicionais (somente neste relatório)`:label(cur.item);
  $('cls').innerHTML=OPT.map(([k,l])=>`<button type="button" class="co" data-cls="${k}" aria-pressed="${cc===k}"><i class="dot c-${k}"></i>${l}</button>`).join('');
- $('f-titw').hidden=!XA[cur.item];$('f-tit').value=r?.tit||'';$('f-desc').value=r?.desc||'';$('f-loc').value=r?.loc||'';$('f-rec').value=r?.rec||'';$('f-resp').value=r?.resp||'';$('f-fw').checked=!!r?.follow;
+ $('f-titw').hidden=!XA[cur.item];$('f-tit').value=r?.tit||'';$('f-desc').value=r?.desc||'';$('f-loc').value=r?.loc||'';$('f-rec').value=r?.rec||'';$('f-resp').value=r?.resp||'';$('f-fw').checked=!!r?.follow;$('f-pa').checked=paOn(r);
  $('f-more').open=!!(r?.resp||r?.follow);$('f-del').hidden=!r;showPh();
  $('locs').innerHTML=[...new Set(ST.recs.map(x=>x.loc).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
  $('resps').innerHTML=[...new Set(ST.recs.map(x=>x.resp).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
@@ -1089,6 +1140,7 @@ $('f-ok').addEventListener('click',()=>{
  if(!cc){toast('Escolha a classificação.');return}
  const o={item:cur.item,...(tit?{tit}:{}),cls:cc,desc:$('f-desc').value.trim(),loc:$('f-loc').value.trim(),rec:$('f-rec').value.trim(),resp:$('f-resp').value.trim(),follow:$('f-fw').checked,photos:[...ph],photo:ph[0]||null,ts:Date.now()};
  let r=cur.id?ST.recs.find(x=>x.id===cur.id):null;
+ if($('f-pa').checked||r?.pa)o.pa={...(r?.pa||{st:'ab'}),on:$('f-pa').checked};
  if(r)Object.assign(r,o);else{r=Object.assign({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)},o);ST.recs.push(r)}
  if(!save()&&phs(r).length){setPhs(r,[]);save();toast('Registro salvo sem as fotos (sem espaço).')}else toast('Registro salvo.');
  closeD($('dlg'));render();if(!$('pan').hidden)panel();$('cnt').textContent=ST.recs.length||'';
@@ -1278,11 +1330,13 @@ function openHist(id){const h0=ST.hist.find(x=>x.id===id);if(!h0)return;
  if(hasCur())ask(h0.closed?'Reabrir esta visita?':'Abrir esta visita?','A visita atual continua em andamento e fica no painel inicial.',go);else go()}
 $('tabB').addEventListener('click',()=>{MON=true;MT='tab';screen();scrollTo({top:0});if(Date.now()-syLast>60000)qSync(300)});
 $('cad2B').addEventListener('click',()=>showCad(true));
+$('paB').addEventListener('click',()=>{MON=true;MT='pa';screen();scrollTo({top:0});if(Date.now()-syLast>60000)qSync(300)});
+$('monBody').addEventListener('change',e=>{const t=e.target;if(!t.dataset.pak)return;const [vid,rid]=t.dataset.pak.split('|');paSet(vid,rid,t.dataset.paf,t.type==='text'?t.value.trim():t.value);setTimeout(paRefresh,0)});
 $('mseg').addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(!b)return;MT=b.dataset.mt;screen()});
 $('monB').addEventListener('click',()=>{MON=true;MT='dash';screen();scrollTo({top:0});if(Date.now()-syLast>60000)qSync(300)});
 $('visB').addEventListener('click',()=>{MON=false;screen();scrollTo({top:0})});
-$('monBody').addEventListener('input',e=>{if(e.target.id==='tq'||e.target.id==='tst')tabV()});
-$('monBody').addEventListener('click',e=>{const tb=e.target.closest('[data-tsort],[data-tgo],[data-tpdf],[data-tsim],[data-tcopy],[data-tclose]');
+$('monBody').addEventListener('input',e=>{if(e.target.id==='tq'||e.target.id==='tst')tabV();if(e.target.id==='paq'||e.target.id==='pas')paV()});
+$('monBody').addEventListener('click',e=>{if(e.target.closest('#paX')){paCSV();return}const po=e.target.closest('[data-paoff]');if(po){const [vid,rid]=po.dataset.paoff.split('|');paSet(vid,rid,'on',false);paRefresh();toast('Retirado dos planos de ação.');return}const tb=e.target.closest('[data-tsort],[data-tgo],[data-tpdf],[data-tsim],[data-tcopy],[data-tclose]');
  if(tb){const d=tb.dataset;if(d.tsort){TS=TS.k===d.tsort?{k:d.tsort,d:-TS.d}:{k:d.tsort,d:['obra','resp'].includes(d.tsort)?1:-1};tabV();return}
   const id=d.tgo||d.tpdf||d.tsim||d.tcopy||d.tclose,o=allV().find(x=>x.id===id);if(!o)return;
   if(d.tclose){closeVisit(id);return}
