@@ -91,6 +91,8 @@ header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;paddin
 .pak{grid-template-columns:repeat(2,1fr)}
 .paf{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}.paf input,.paf select{flex:1 1 200px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;background:var(--card);color:var(--ink);min-height:44px}
 .paf .btn{flex:none;display:inline-flex;align-items:center;gap:8px;color:var(--acc)}
+.pob h2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:26px 0 2px;font-size:18px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink);border-bottom:2px solid var(--line);padding-bottom:8px}
+.pob h2 .i{width:22px;height:22px;color:var(--acc);flex:none}.pob h2 small{font-size:13px;font-weight:400;color:var(--mute)}.pob h2 small b{color:var(--des);font-weight:600}
 .pac{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
 .pac.late{border-color:color-mix(in srgb,var(--des) 55%,var(--line))}
 .pah{display:flex;gap:10px;align-items:flex-start}.pah>div{flex:1;min-width:0}.pah b{display:block;font-size:15.5px;line-height:1.3}
@@ -1057,22 +1059,28 @@ function paFind(vid,rid){const o=allV().find(x=>(x.visit.vid||x.id)===vid);retur
 function paSet(vid,rid,f,v){const r=paFind(vid,rid);if(!r)return;r.pa={...r.pa,[f]:v};r.ts=Date.now();save()}
 function paV(){const el=$('monBody');
  $('monT').textContent='Planos de ação';$('monL').textContent='Registros marcados com “Requer plano de ação” em Escritório, Campo e Serviços, de todas as visitas da equipe.';
- if(!$('paq')){el.innerHTML=`<div class="kpis pak" id="pak"></div><div class="paf"><input type="search" id="paq" placeholder="Buscar por obra, item ou responsável" aria-label="Buscar planos de ação"><select id="pas" aria-label="Situação"><option value="">Todas as situações</option><option value="open">Pendentes (não concluídas)</option><option value="late">Atrasadas</option><option value="ab">Em aberto</option><option value="and">Em andamento</option><option value="con">Concluídas</option></select><button type="button" class="btn" id="paX">${icRep}Exportar planilha</button></div><div id="pal"></div>`}
- const all=allPA(),q=norm($('paq').value),fs=$('pas').value,n=f=>all.filter(f).length;
+ if(!$('paq')){el.innerHTML=`<div class="kpis pak" id="pak"></div><div class="paf"><input type="search" id="paq" placeholder="Buscar por obra, item ou responsável" aria-label="Buscar planos de ação"><select id="pas" aria-label="Situação"><option value="">Todas as situações</option><option value="open">Pendentes (não concluídas)</option><option value="late">Atrasadas</option><option value="ab">Em aberto</option><option value="and">Em andamento</option><option value="con">Concluídas</option></select><select id="pao" aria-label="Obra"></select><button type="button" class="btn" id="paX">${icRep}Exportar planilha</button></div><div id="pal"></div>`}
+ const obN=o=>o.visit.obra||'Obra não informada',obs=[...new Set(allPA().map(x=>obN(x.o)))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+ const so=$('pao'),fo0=so.value;so.innerHTML=`<option value="">Todas as obras (${obs.length})</option>`+obs.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');so.value=obs.includes(fo0)?fo0:'';
+ const fo=so.value,all=allPA().filter(x=>!fo||obN(x.o)===fo),q=norm($('paq').value),fs=$('pas').value,n=f=>all.filter(f).length;
  $('pak').innerHTML=[[all.length,'planos de ação'],[n(x=>x.r.pa.st!=='con'&&!paLate(x.r.pa)),'pendentes no prazo'],[n(x=>paLate(x.r.pa)),'atrasados'],[n(x=>x.r.pa.st==='con'),'concluídos']].map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
  const rows=all.filter(({o,r})=>{const p=r.pa,late=paLate(p);
    if(fs==='open'&&p.st==='con')return false;if(fs==='late'&&!late)return false;if(['ab','and','con'].includes(fs)&&p.st!==fs)return false;
    return !q||norm([o.visit.obra,label(r.item,r),where(r.item),r.desc,p.acao,p.resp||r.resp].join(' ')).includes(q)})
   .sort((x,y)=>(paLate(y.r.pa)-paLate(x.r.pa))||((x.r.pa.st==='con')-(y.r.pa.st==='con'))||((x.r.pa.prazo||'9')<(y.r.pa.prazo||'9')?-1:(x.r.pa.prazo||'9')>(y.r.pa.prazo||'9')?1:0)||(y.r.ts||0)-(x.r.ts||0));
- $('pal').innerHTML=rows.map(({o,r})=>{const p=r.pa,late=paLate(p),k=esc((o.visit.vid||o.id)+'|'+r.id),st=p.st||'ab';
-  return `<div class="pac${late?' late':''}"><div class="pah"><div><b><i class="dot c-${esc(r.cls||'na')}"></i> ${esc(label(r.item,r))}</b><small>${esc(where(r.item))} · ${esc(o.visit.obra||'Obra não informada')} · ${fmtD(o.visit.data)}</small>${r.desc?`<p>${esc(r.desc)}</p>`:''}</div><span class="pas ${late?'late':st}">${late?'Atrasada':PAST[st]}</span></div>
+ const card=({o,r})=>{const p=r.pa,late=paLate(p),k=esc((o.visit.vid||o.id)+'|'+r.id),st=p.st||'ab';
+  return `<div class="pac${late?' late':''}"><div class="pah"><div><b><i class="dot c-${esc(r.cls||'na')}"></i> ${esc(label(r.item,r))}</b><small>${esc(where(r.item))} · visita de ${fmtD(o.visit.data)}${o.visit.resp?' · '+esc(o.visit.resp):''}</small>${r.desc?`<p>${esc(r.desc)}</p>`:''}</div><span class="pas ${late?'late':st}">${late?'Atrasada':PAST[st]}</span></div>
   <div class="pag"><label class="w2">Ação a executar<input type="text" data-pak="${k}" data-paf="acao" value="${esc(p.acao||'')}" placeholder="${esc(r.rec||'Descreva a ação')}"></label><label>Responsável<input type="text" list="resps" data-pak="${k}" data-paf="resp" value="${esc(p.resp||'')}" placeholder="${esc(r.resp||'Nome')}"></label><label>Prazo<input type="date" data-pak="${k}" data-paf="prazo" value="${esc(p.prazo||'')}"></label><label>Situação<select data-pak="${k}" data-paf="st">${Object.entries(PAST).map(([v,l])=>`<option value="${v}"${v===st?' selected':''}>${l}</option>`).join('')}</select></label></div>
-  <div class="acts"><button type="button" class="lnk" data-paoff="${k}">Retirar do plano de ação</button></div></div>`}).join('')
+  <div class="acts"><button type="button" class="lnk" data-paoff="${k}">Retirar do plano de ação</button></div></div>`};
+ const gs=[...new Set(rows.map(x=>obN(x.o)))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+ $('pal').innerHTML=gs.map(g=>{const gr=rows.filter(x=>obN(x.o)===g),nl=gr.filter(x=>paLate(x.r.pa)).length,np=gr.filter(x=>x.r.pa.st!=='con').length;
+  return `<section class="pob"><h2><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg><span>${esc(g)}</span><small>${gr.length} plano${gr.length!==1?'s':''}${np?` · ${np} pendente${np!==1?'s':''}`:''}${nl?` · <b>${nl} atrasado${nl!==1?'s':''}</b>`:''}</small></h2>${gr.map(card).join('')}</section>`}).join('')
   ||`<p class="sum" style="margin-top:16px">${all.length?'Nenhum plano de ação com esses filtros.':'Nenhum registro marcado ainda. Ao registrar uma observação, marque “Requer plano de ação” para ela aparecer aqui.'}</p>`}
 function paRefresh(){const a=document.activeElement,k=a?.dataset?.pak,f=a?.dataset?.paf;paV();$('pacnt').textContent=allPA().filter(x=>x.r.pa.st!=='con').length||'';if(k){const e=document.querySelector(`[data-pak="${CSS.escape(k)}"][data-paf="${f}"]`);e&&e.focus()}}
 function paCSV(){const c=v=>`"${String(v??'').replace(/"/g,'""')}"`,hd=['Obra','Data da visita','Área','Item','Classificação','Situação observada','Local','Ação a executar','Responsável','Prazo','Situação'];
- const ls=allPA().map(({o,r})=>{const p=r.pa;return [o.visit.obra,o.visit.data?fmtD(o.visit.data):'',where(r.item),label(r.item,r),CN[r.cls]||'',r.desc,r.loc,p.acao||r.rec||'',p.resp||r.resp||'',p.prazo?p.prazo.split('-').reverse().join('/'):'',paLate(p)?'Atrasada':PAST[p.st||'ab']].map(c).join(';')});
- dlFile(new Blob(['﻿'+[hd.map(c).join(';'),...ls].join('\r\n')],{type:'text/csv;charset=utf-8'}),`planos-de-acao-${today()}.csv`)}
+ const fo=$('pao')?.value||'';
+ const ls=allPA().filter(({o})=>!fo||(o.visit.obra||'Obra não informada')===fo).map(({o,r})=>{const p=r.pa;return [o.visit.obra,o.visit.data?fmtD(o.visit.data):'',where(r.item),label(r.item,r),CN[r.cls]||'',r.desc,r.loc,p.acao||r.rec||'',p.resp||r.resp||'',p.prazo?p.prazo.split('-').reverse().join('/'):'',paLate(p)?'Atrasada':PAST[p.st||'ab']].map(c).join(';')});
+ dlFile(new Blob(['﻿'+[hd.map(c).join(';'),...ls].join('\r\n')],{type:'text/csv;charset=utf-8'}),`planos-de-acao-${fo?fo.normalize('NFD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').toLowerCase()+'-':''}${today()}.csv`)}
 async function copyText(r,msg){try{await navigator.clipboard.writeText(r);toast(msg)}catch(e){const ta=document.createElement('textarea');ta.value=r;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg)}catch(x){toast('Não foi possível copiar.')}ta.remove()}}
 const showP=s=>{$('pan').hidden=!s;$('scrim').hidden=!s;if(s){PM='cur';panel()}};
 function report(o){
@@ -1335,7 +1343,7 @@ $('monBody').addEventListener('change',e=>{const t=e.target;if(!t.dataset.pak)re
 $('mseg').addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(!b)return;MT=b.dataset.mt;screen()});
 $('monB').addEventListener('click',()=>{MON=true;MT='dash';screen();scrollTo({top:0});if(Date.now()-syLast>60000)qSync(300)});
 $('visB').addEventListener('click',()=>{MON=false;screen();scrollTo({top:0})});
-$('monBody').addEventListener('input',e=>{if(e.target.id==='tq'||e.target.id==='tst')tabV();if(e.target.id==='paq'||e.target.id==='pas')paV()});
+$('monBody').addEventListener('input',e=>{if(e.target.id==='tq'||e.target.id==='tst')tabV();if(e.target.id==='paq'||e.target.id==='pas'||e.target.id==='pao')paV()});
 $('monBody').addEventListener('click',e=>{if(e.target.closest('#paX')){paCSV();return}const po=e.target.closest('[data-paoff]');if(po){const [vid,rid]=po.dataset.paoff.split('|');paSet(vid,rid,'on',false);paRefresh();toast('Retirado dos planos de ação.');return}const tb=e.target.closest('[data-tsort],[data-tgo],[data-tpdf],[data-tsim],[data-tcopy],[data-tclose]');
  if(tb){const d=tb.dataset;if(d.tsort){TS=TS.k===d.tsort?{k:d.tsort,d:-TS.d}:{k:d.tsort,d:['obra','resp'].includes(d.tsort)?1:-1};tabV();return}
   const id=d.tgo||d.tpdf||d.tsim||d.tcopy||d.tclose,o=allV().find(x=>x.id===id);if(!o)return;
