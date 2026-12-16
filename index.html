@@ -1235,7 +1235,8 @@ async function rel(o,simple){
    F('normal',9,[222,214,220]);doc.text(fix((v.obra||'')+(v.data?'  |  '+fmtD(v.data):'')),tx,25);y=40}
   else{doc.rect(0,0,W,13,'F');doc.setFillColor(...TL);doc.rect(0,13,W,0.8,'F');const lw=putLogo(doc,LGW,M,2.6,7.8);
    F('normal',8.5,[255,255,255]);doc.text(fix(TIT),M+(lw?lw+4:0),8.6);doc.text(fix((v.obra||'')+(v.data?'  |  '+fmtD(v.data):'')),W-M,8.6,{align:'right'});y=23}};
- const need=h=>{if(y+h>H-22){doc.addPage();head(false);return true}return false};
+ const PB={};/* onde o conteúdo parou em cada página antes da quebra */
+ const need=h=>{if(y+h>H-22){PB[doc.getNumberOfPages()]=y;doc.addPage();head(false);return true}return false};
  const sec=t=>{need(18);F('bold',10.5,DK);doc.text(fix(t.toUpperCase()),M,y+4);doc.setDrawColor(...TL);doc.setLineWidth(0.6);doc.line(M,y+6.2,W-M,y+6.2);doc.setLineWidth(0.2);y+=11};
  head(true);
  /* 1. identificação */
@@ -1261,32 +1262,38 @@ async function rel(o,simple){
  y+=6;
  /* 3. registros */
  sec('3. Registros');
- const FL=40,TX=M+12,VW=CW-12-FL-3,NP=simple?3:2,PG=4,PW=(CW-12-PG*(NP-1))/NP,PH=simple?44:58,MXP=simple?3:Infinity;let fn=0;
+ const FL=40,TX=M+15,VR=W-M-3,VW=VR-TX-FL,NP=simple?3:2,PG=4,PW=(VR-TX-PG*(NP-1))/NP,PH=simple?44:58,MXP=simple?3:Infinity;let fn=0;
  const phSz=d=>{try{const p=doc.getImageProperties(d);let w=PW,h=w*p.height/p.width;if(h>PH){h=PH;w=h*p.width/p.height}return [d,w,h]}catch(e){return null}};
- byArea(recs).forEach(([,al,ars],ai)=>{let pa=true,pk=null,n=0;if(ai)y+=3;
-  KS.forEach(k=>{const rs=ars.filter(r=>r.cls===k);if(!rs.length)return;pk=[k,rs.length];
-   rs.forEach(r=>{n++;const id=`3.${ai+1}.${n}`;
+ /* título de cada classificação: faixa na cor dela, texto branco */
+ const GN={pos:'Pontos positivos',mel:'Oportunidades de melhoria (OPM)',ate:'Pontos de atenção',des:'Desvios',na:'Não avaliados / N.A.'};
+ /* quadro cinza fino em volta de toda a classificação, logo abaixo da faixa; acompanha a quebra de página */
+ const box=(p0,y0)=>{const pn=doc.getNumberOfPages(),yb=y;doc.setDrawColor(205,205,205);doc.setLineWidth(0.15);
+  for(let pg=p0;pg<=pn;pg++){doc.setPage(pg);const t=pg===p0?y0:23,bt=pg===pn?yb:(PB[pg]??H-22)+1;doc.line(M,t,M,bt);doc.line(W-M,t,W-M,bt);doc.line(M,bt,W-M,bt);if(pg>p0)doc.line(M,t,W-M,t)}
+  doc.setPage(pn);doc.setLineWidth(0.2)};
+ byArea(recs).forEach(([,al,ars],ai)=>{let pa=true,n=0;if(ai)y+=3;
+  KS.forEach(k=>{const rs=ars.filter(r=>r.cls===k);if(!rs.length)return;let gp=0,g0=0;
+   rs.forEach((r,ri)=>{n++;const id=`3.${ai+1}.${n}`;
     F('bold',6.5,[255,255,255]);const tg=fix(TAG[r.cls]||''),bw=tg?doc.getTextWidth(tg)+3.4:0,bx=bw?bw+2.5:0,c0=PC[r.cls]||PC.na;
-    const tl=L(label(r.item,r),9.5,CW-12-bx,'bold'),ref=r.item==='G'?'':where(r.item).replace(/ · \d+\.\s*/,' · ');
+    const tl=L(label(r.item,r),9.5,VR-TX-bx,'bold'),ref=r.item==='G'?'':where(r.item).replace(/ · \d+\.\s*/,' · ');
     const fs=[['Constatação',r.desc],['Causa provável',r.cau],['Possíveis impactos',r.imp],['Local',r.loc],['Ação recomendada',r.rec],['Responsável',r.resp],['Observações e lembretes',r.obs],r.follow&&['Acompanhamento','Verificar na próxima visita']].filter(x=>x&&x[1]).map(([a,b])=>[a,L(b,9,VW)]);
     const all=phs(r),ps=all.slice(0,MXP).map(phSz).filter(Boolean),prs=[];for(let i=0;i<ps.length;i+=NP)prs.push(ps.slice(i,i+NP));
-    const hTxt=tl.length*4.3+(ref?4:0)+2+fs.reduce((t,[,l])=>t+l.length*4.1+1.4,0);
-    need(Math.min(hTxt+(prs[0]?Math.max(...prs[0].map(x=>x[2]))+8:0)+4+(pk?6:0)+(pa?9:0),H-60));
+    const hTxt=tl.length*4.3+(ref?4:0)+5+fs.reduce((t,[,l])=>t+l.length*4.1+1.6,0);
+    need(Math.min(hTxt+(prs[0]?Math.max(...prs[0].map(x=>x[2]))+8:0)+4+(ri?0:10)+(pa?9:0),H-60));
     if(pa){F('bold',10,INK);doc.text(fix(`3.${ai+1}  ${al}`),M,y+4);y+=9;pa=false}
-    if(pk){const [kk,nn]=pk;doc.setFillColor(...PC[kk]);doc.rect(M,y+0.6,2.2,2.2,'F');F('bold',7.5,PC[kk]);doc.text(fix(`${CN[kk].toUpperCase()}  (${nn})`),M+4,y+2.8);y+=6;pk=null}
-    F('bold',8.5,MUTE);doc.text(id,M,y+3.3);
+    if(!ri){doc.setFillColor(...PC[k]);doc.rect(M,y,CW,7.5,'F');F('bold',9.5,[255,255,255]);doc.text(fix(GN[k]||CN[k]),M+3,y+5.1);
+     F('normal',8,[255,255,255]);doc.text(fix(`${rs.length} ${rs.length===1?'registro':'registros'}`),W-M-3,y+5.1,{align:'right'});y+=7.5;gp=doc.getNumberOfPages();g0=y}
+    else{doc.setDrawColor(205,205,205);doc.setLineWidth(0.15);doc.line(M,y,W-M,y);doc.setLineWidth(0.2)}
+    y+=3.5;
+    F('bold',8.5,MUTE);doc.text(id,M+3,y+3.3);
     if(bw){doc.setFillColor(...c0);doc.rect(TX,y,bw,4.4,'F');F('bold',6.5,[255,255,255]);doc.text(tg,TX+1.7,y+3.15)}
     F('bold',9.5,INK);tl.forEach((l,i)=>doc.text(l,TX+bx,y+3.3+i*4.3));y+=tl.length*4.3;
     if(ref){F('normal',7.5,MUTE);doc.text(fix(ref),TX,y+2.6);y+=4}
     y+=2;
-    /* perguntas em quadro: cada linha é uma célula com borda cinza fina e divisória vertical entre pergunta e resposta */
-    fs.forEach(([a,l])=>{const rh=l.length*4.1+2.8;need(rh);
-     doc.setDrawColor(210,210,210);doc.setLineWidth(0.1);doc.rect(TX,y,W-M-TX,rh);doc.line(TX+FL-2.5,y,TX+FL-2.5,y+rh);doc.setLineWidth(0.2);
-     F('normal',7.5,MUTE);doc.text(fix(a),TX+2,y+4.1);F('normal',9,INK);l.forEach((ln,i)=>doc.text(ln,TX+FL,y+4.1+i*4.1));y+=rh});
+    fs.forEach(([a,l])=>{need(l.length*4.1+1.6);F('normal',7.5,MUTE);doc.text(fix(a),TX,y+3);F('normal',9,INK);l.forEach((ln,i)=>doc.text(ln,TX+FL,y+3+i*4.1));y+=l.length*4.1+1.6});
     prs.forEach(rw=>{const rh=Math.max(...rw.map(x=>x[2]));need(rh+9);y+=1.5;rw.forEach(([d,w,h],i)=>{const x=TX+i*(PW+PG);fn++;try{doc.addImage(d,imgFmt(d),x,y,w,h);doc.setDrawColor(...LINE);doc.rect(x,y,w,h)}catch(e){}F('italic',7,MUTE);doc.text(fix(`Foto ${fn} - registro ${id}`),x,y+h+3.4)});y+=rh+6});
     if(all.length>MXP){F('italic',7.5,MUTE);doc.text(fix(`+ ${all.length-MXP} foto(s) no relatório completo`),TX,y+2);y+=4}
-    y+=7});
-   y+=2})});
+    y+=2.5});
+   box(gp,g0);y+=7})});
  /* 4. assinaturas */
  if(!simple){need(46);y+=4;sec('4. Assinaturas');y+=14;
   [[v.resp,'Responsável pela visita'],[v.acomp,'Acompanhante da obra']].forEach(([nm,fx],i)=>{const x=M+i*(CW/2+4);doc.setDrawColor(...INK);doc.setLineWidth(0.25);doc.line(x,y,x+CW/2-8,y);doc.setLineWidth(0.2);F('bold',9,INK);doc.text(fix(nm||' '),x,y+4.5);F('normal',8,MUTE);doc.text(fix(fx),x,y+8.5);doc.text('Data: ____/____/________',x,y+13)})}
