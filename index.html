@@ -458,10 +458,11 @@ summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-heigh
   <label class="fl" for="f-imp">Possíveis impactos (opcional)</label><textarea id="f-imp" rows="2" placeholder="O que pode acontecer se não for tratado? Ex.: quebra, retrabalho, risco"></textarea>
   <label class="fl" for="f-loc">Local</label><input type="text" id="f-loc" list="locs" placeholder="Pavimento, ambiente ou frente">
   <label class="fl" for="f-rec">Orientação técnica (opcional)</label><textarea id="f-rec"></textarea>
+  <label class="ck pa"><input type="checkbox" id="f-pa">Requer plano de ação</label>
   <span class="fl">Fotos (opcional)</span>
   <div class="phr"><label class="btn" for="f-ph" style="display:inline-flex;align-items:center;cursor:pointer"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></svg>Adicionar fotos<input type="file" id="f-ph" accept="image/*" multiple hidden></label><span class="phh" id="f-phw" hidden>Carregando foto…</span><span class="phh dk">ou arraste / cole (Ctrl+V) aqui</span><div class="phs" id="f-phs"></div></div>
   <!-- campos retirados do formulário; mantidos ocultos para preservar os valores de registros antigos ao editar -->
-  <div hidden><div id="f-titw"><input type="text" id="f-tit"></div><textarea id="f-cau"></textarea><textarea id="f-obs"></textarea><input type="checkbox" id="f-pa"><details id="f-more"><input type="text" id="f-resp"><input type="checkbox" id="f-fw"></details></div>
+  <div hidden><div id="f-titw"><input type="text" id="f-tit"></div><textarea id="f-cau"></textarea><textarea id="f-obs"></textarea><details id="f-more"><input type="text" id="f-resp"><input type="checkbox" id="f-fw"></details></div>
  </div>
  <div class="ff"><button class="lnk d" id="f-del" type="button" hidden>Excluir</button><span class="sp"></span><button class="btn" id="f-can" type="button">Cancelar</button><button class="btn pri" id="f-ok" type="button">Salvar</button></div>
 </dialog>
