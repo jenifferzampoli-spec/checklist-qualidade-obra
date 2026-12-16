@@ -456,8 +456,11 @@ summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-heigh
   <div id="f-titw" hidden><label class="fl" for="f-tit">Título da informação</label><input type="text" id="f-tit" placeholder="Ex.: Laudo de sondagem, visita de fornecedor"></div>
   <span class="fl">Classificação</span><div class="cls" id="cls"></div>
   <label class="fl" for="f-desc">Situação observada</label><textarea id="f-desc"></textarea>
+  <label class="fl" for="f-cau">Causa provável (opcional)</label><textarea id="f-cau" rows="2" placeholder="Por que aconteceu? Ex.: falta de treinamento, material inadequado"></textarea>
+  <label class="fl" for="f-imp">Possíveis impactos (opcional)</label><textarea id="f-imp" rows="2" placeholder="O que pode acontecer se não for tratado? Ex.: quebra, retrabalho, risco"></textarea>
   <label class="fl" for="f-loc">Local</label><input type="text" id="f-loc" list="locs" placeholder="Pavimento, ambiente ou frente">
   <label class="fl" for="f-rec">Orientação técnica (opcional)</label><textarea id="f-rec"></textarea>
+  <label class="fl" for="f-obs">Observações e lembretes (opcional)</label><textarea id="f-obs" rows="2" placeholder="Anotações e o que conferir na próxima visita"></textarea>
   <label class="ck pa"><input type="checkbox" id="f-pa">Requer plano de ação</label>
   <span class="fl">Fotos (opcional)</span>
   <div class="phr"><label class="btn" for="f-ph" style="display:inline-flex;align-items:center;cursor:pointer"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></svg>Adicionar fotos<input type="file" id="f-ph" accept="image/*" multiple hidden></label><span class="phh" id="f-phw" hidden>Carregando foto…</span><span class="phh dk">ou arraste / cole (Ctrl+V) aqui</span><div class="phs" id="f-phs"></div></div>
@@ -967,7 +970,7 @@ function render(){
   h+=`<div class="sec"><button type="button" class="sh" data-sec="${k}" aria-expanded="${ex}">${chev}<span>${catName(c.n)}</span><span class="n">${ni?ni+(ni>1?' itens':' item'):''}${n?' · '+n+' reg.':''}</span></button>
   ${ex?`<div class="items">${rows||`<p class="empty">${esc(c.note)}</p>`}</div>`:''}</div>`;
  });
- {const xid=V+'A',xr=recsOf(xid),xm=!q||xr.some(r=>[r.tit,r.desc,r.loc,r.rec].join(' ').toLowerCase().includes(q))||'informações adicionais'.includes(q);
+ {const xid=V+'A',xr=recsOf(xid),xm=!q||xr.some(r=>[r.tit,r.desc,r.cau,r.imp,r.loc,r.rec,r.obs].join(' ').toLowerCase().includes(q))||'informações adicionais'.includes(q);
   if(xm){const k=V+'X',ex=open[k]||(!!q&&xr.length>0);
    h+=`<div class="sec xa"><button type="button" class="sh" data-sec="${k}" aria-expanded="${ex}">${chev}<span class="xi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></span><span class="xt">INFORMAÇÕES ADICIONAIS<small>Itens fora das categorias acima · salvos só neste relatório</small></span><span class="n">${xr.length?xr.length+' reg.':'nenhum'}</span></button>
    ${ex?`<div class="items"><p class="xnote"><b>Somente neste relatório.</b> O que for incluído aqui não entra na base padrão do checklist e não aparece nas próximas visitas.</p>${mine(xid)}<button type="button" class="regl" data-reg="${xid}">+ Adicionar informação</button></div>`:''}</div>`}}
@@ -1085,7 +1088,7 @@ function report(o){
  o=o||ST;const v=o.visit;let t=`MONITORIAS DE QUALIDADE — PRC EMPREENDIMENTOS\nObra: ${v.obra||'—'}\nData: ${v.data?v.data.split('-').reverse().join('/'):'—'}${v.resp?'\nResponsável pela visita: '+v.resp:''}${v.acomp?'\nAcompanhado por: '+v.acomp:''}\nRegistros: ${o.recs.length}\n`;
  byArea(o.recs).forEach(([,al,ars])=>{t+=`\n===== ${al.toUpperCase()} (${ars.length}) =====\n`;
  CORD.forEach(k=>{const l=CN[k],rs=ars.filter(r=>r.cls===k);if(!rs.length)return;t+=`\n${l.toUpperCase()} (${rs.length})\n`;
-  rs.forEach(r=>{t+=`• ${label(r.item,r)}${r.item!=='G'?` [${where(r.item)}]`:''}\n`;if(r.desc)t+=`  Situação: ${r.desc}\n`;if(r.loc)t+=`  Local: ${r.loc}\n`;if(r.rec)t+=`  Orientação: ${r.rec}\n`;if(r.resp)t+=`  Responsável: ${r.resp}\n`;if(r.follow)t+=`  Requer acompanhamento\n`})})});
+  rs.forEach(r=>{t+=`• ${label(r.item,r)}${r.item!=='G'?` [${where(r.item)}]`:''}\n`;if(r.desc)t+=`  Situação: ${r.desc}\n`;if(r.cau)t+=`  Causa provável: ${r.cau}\n`;if(r.imp)t+=`  Possíveis impactos: ${r.imp}\n`;if(r.loc)t+=`  Local: ${r.loc}\n`;if(r.rec)t+=`  Orientação: ${r.rec}\n`;if(r.obs)t+=`  Observações e lembretes: ${r.obs}\n`;if(r.resp)t+=`  Responsável: ${r.resp}\n`;if(r.follow)t+=`  Requer acompanhamento\n`})})});
  return t;
 }
 /* formulário */
@@ -1096,7 +1099,7 @@ function form(item,rid){
  const r=rid?ST.recs.find(x=>x.id===rid):null;cur={item:r?r.item:item,id:r?.id||null};cc=r?.cls||null;ph=[...phs(r)];
  $('ft').textContent=r?'Editar registro':'Registrar observação';$('fp').textContent=XA[cur.item]?`${XA[cur.item]} · Informações adicionais (somente neste relatório)`:label(cur.item);
  $('cls').innerHTML=OPT.map(([k,l])=>`<button type="button" class="co" data-cls="${k}" aria-pressed="${cc===k}"><i class="dot c-${k}"></i>${l}</button>`).join('');
- $('f-titw').hidden=!XA[cur.item];$('f-tit').value=r?.tit||'';$('f-desc').value=r?.desc||'';$('f-loc').value=r?.loc||'';$('f-rec').value=r?.rec||'';$('f-resp').value=r?.resp||'';$('f-fw').checked=!!r?.follow;$('f-pa').checked=paOn(r);
+ $('f-titw').hidden=!XA[cur.item];$('f-tit').value=r?.tit||'';$('f-desc').value=r?.desc||'';$('f-loc').value=r?.loc||'';$('f-rec').value=r?.rec||'';$('f-cau').value=r?.cau||'';$('f-imp').value=r?.imp||'';$('f-obs').value=r?.obs||'';$('f-resp').value=r?.resp||'';$('f-fw').checked=!!r?.follow;$('f-pa').checked=paOn(r);
  $('f-more').open=!!(r?.resp||r?.follow);$('f-del').hidden=!r;showPh();
  $('locs').innerHTML=[...new Set(ST.recs.map(x=>x.loc).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
  $('resps').innerHTML=[...new Set(ST.recs.map(x=>x.resp).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
@@ -1144,7 +1147,7 @@ $('f-ok').addEventListener('click',()=>{
  if(phBusy){toast('Aguarde: carregando as fotos…');return}
  const tit=XA[cur.item]?$('f-tit').value.trim():'';if(XA[cur.item]&&!tit){toast('Informe o título da informação.');$('f-tit').focus();return}
  if(!cc){toast('Escolha a classificação.');return}
- const o={item:cur.item,...(tit?{tit}:{}),cls:cc,desc:$('f-desc').value.trim(),loc:$('f-loc').value.trim(),rec:$('f-rec').value.trim(),resp:$('f-resp').value.trim(),follow:$('f-fw').checked,photos:[...ph],photo:ph[0]||null,ts:Date.now()};
+ const o={item:cur.item,...(tit?{tit}:{}),cls:cc,desc:$('f-desc').value.trim(),loc:$('f-loc').value.trim(),rec:$('f-rec').value.trim(),cau:$('f-cau').value.trim(),imp:$('f-imp').value.trim(),obs:$('f-obs').value.trim(),resp:$('f-resp').value.trim(),follow:$('f-fw').checked,photos:[...ph],photo:ph[0]||null,ts:Date.now()};
  let r=cur.id?ST.recs.find(x=>x.id===cur.id):null;
  if($('f-pa').checked||r?.pa)o.pa={...(r?.pa||{st:'ab'}),on:$('f-pa').checked};
  if(r)Object.assign(r,o);else{r=Object.assign({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)},o);ST.recs.push(r)}
@@ -1265,7 +1268,7 @@ async function rel(o,simple){
    rs.forEach(r=>{n++;const id=`3.${ai+1}.${n}`;
     F('bold',6.5,[255,255,255]);const tg=fix(TAG[r.cls]||''),bw=tg?doc.getTextWidth(tg)+3.4:0,bx=bw?bw+2.5:0,c0=PC[r.cls]||PC.na;
     const tl=L(label(r.item,r),9.5,CW-12-bx,'bold'),ref=r.item==='G'?'':where(r.item).replace(/ · \d+\.\s*/,' · ');
-    const fs=[['Constatação',r.desc],['Local',r.loc],['Ação recomendada',r.rec],['Responsável',r.resp],r.follow&&['Acompanhamento','Verificar na próxima visita']].filter(x=>x&&x[1]).map(([a,b])=>[a,L(b,9,VW)]);
+    const fs=[['Constatação',r.desc],['Causa provável',r.cau],['Possíveis impactos',r.imp],['Local',r.loc],['Ação recomendada',r.rec],['Responsável',r.resp],['Observações e lembretes',r.obs],r.follow&&['Acompanhamento','Verificar na próxima visita']].filter(x=>x&&x[1]).map(([a,b])=>[a,L(b,9,VW)]);
     const all=phs(r),ps=all.slice(0,MXP).map(phSz).filter(Boolean),prs=[];for(let i=0;i<ps.length;i+=NP)prs.push(ps.slice(i,i+NP));
     const hTxt=tl.length*4.3+(ref?4:0)+2+fs.reduce((t,[,l])=>t+l.length*4.1+1.4,0);
     need(Math.min(hTxt+(prs[0]?Math.max(...prs[0].map(x=>x[2]))+8:0)+4+(pk?6:0)+(pa?9:0),H-60));
