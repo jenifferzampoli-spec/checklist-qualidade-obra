@@ -1274,17 +1274,17 @@ async function rel(o,simple){
     need(Math.min(hTxt+(prs[0]?Math.max(...prs[0].map(x=>x[2]))+8:0)+4+(pk?6:0)+(pa?9:0),H-60));
     if(pa){F('bold',10,INK);doc.text(fix(`3.${ai+1}  ${al}`),M,y+4);y+=9;pa=false}
     if(pk){const [kk,nn]=pk;doc.setFillColor(...PC[kk]);doc.rect(M,y+0.6,2.2,2.2,'F');F('bold',7.5,PC[kk]);doc.text(fix(`${CN[kk].toUpperCase()}  (${nn})`),M+4,y+2.8);y+=6;pk=null}
-    const p0=doc.getNumberOfPages(),y0=y;
     F('bold',8.5,MUTE);doc.text(id,M,y+3.3);
     if(bw){doc.setFillColor(...c0);doc.rect(TX,y,bw,4.4,'F');F('bold',6.5,[255,255,255]);doc.text(tg,TX+1.7,y+3.15)}
     F('bold',9.5,INK);tl.forEach((l,i)=>doc.text(l,TX+bx,y+3.3+i*4.3));y+=tl.length*4.3;
     if(ref){F('normal',7.5,MUTE);doc.text(fix(ref),TX,y+2.6);y+=4}
     y+=2;
-    fs.forEach(([a,l])=>{need(l.length*4.1+1.4);F('normal',7.5,MUTE);doc.text(fix(a),TX,y+3);F('normal',9,INK);l.forEach((ln,i)=>doc.text(ln,TX+FL,y+3+i*4.1));y+=l.length*4.1+1.4});
+    fs.forEach(([a,l],fi)=>{need(l.length*4.1+2.6);
+     /* linha cinza fina separando as perguntas do registro */
+     if(fi){y+=0.6;doc.setDrawColor(222,222,222);doc.setLineWidth(0.1);doc.line(TX,y,W-M,y);doc.setLineWidth(0.2);y+=1.2}
+     F('normal',7.5,MUTE);doc.text(fix(a),TX,y+3);F('normal',9,INK);l.forEach((ln,i)=>doc.text(ln,TX+FL,y+3+i*4.1));y+=l.length*4.1+1.4});
     prs.forEach(rw=>{const rh=Math.max(...rw.map(x=>x[2]));need(rh+9);y+=1.5;rw.forEach(([d,w,h],i)=>{const x=TX+i*(PW+PG);fn++;try{doc.addImage(d,imgFmt(d),x,y,w,h);doc.setDrawColor(...LINE);doc.rect(x,y,w,h)}catch(e){}F('italic',7,MUTE);doc.text(fix(`Foto ${fn} - registro ${id}`),x,y+h+3.4)});y+=rh+6});
     if(all.length>MXP){F('italic',7.5,MUTE);doc.text(fix(`+ ${all.length-MXP} foto(s) no relatório completo`),TX,y+2);y+=4}
-    /* faixa na cor da classificação, à esquerda do registro (acompanha a quebra de página) */
-    {const pn=doc.getNumberOfPages();doc.setFillColor(...c0);for(let pg=p0;pg<=pn;pg++){const a=pg===p0?y0-0.6:21,b=pg===pn?y+0.6:H-22;if(b>a){doc.setPage(pg);doc.rect(M-3.6,a,1.1,b-a,'F')}}doc.setPage(pn)}
     y+=2.5;doc.setDrawColor(...LINE);doc.setLineWidth(0.1);doc.line(TX,y,W-M,y);doc.setLineWidth(0.2);y+=4});
    y+=2})});
  /* 4. assinaturas */
