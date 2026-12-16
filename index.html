@@ -1045,7 +1045,7 @@ function tabV(){const el=$('monBody');
  const k=TS.k,txt=k==='obra'||k==='resp';
  rows.sort((x,y)=>(txt?x[k].localeCompare(y[k],'pt-BR'):(x[k]>y[k])-(x[k]<y[k]))*TS.d||(y.upd-x.upd));
  const nz=v=>v?v:'<span class="z">0</span>';
- $('tbd').innerHTML=rows.map(r=>{const o=r.o,id=esc(o.id);return `<tr><td class="o"><b>${esc(r.obra)}${o.cur?'<span class="tag">aberta aqui</span>':''}</b><span class="tsit">${o.closed?`<span class="chip" title="Encerrada em ${new Date(o.closed).toLocaleDateString('pt-BR')}">Encerrada ${new Date(o.closed).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</span>`:'<span class="chip on">Em andamento</span>'}${r.n?sbar(o.recs,1):''}</span></td><td>${fmtD(r.data)}${r.upd?`<small class="tup">atualizada ${new Date(r.upd).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small>`:''}</td><td>${esc(r.resp)||'<span class="z">—</span>'}</td><td class="n">${nz(r.n)}</td><td class="n">${nz(r.des)}</td><td class="n">${nz(r.mel)}</td><td class="n">${nz(r.pos)}</td><td class="n">${nz(r.fw)}</td><td><div class="acts"><button type="button" class="lnk" data-tgo="${id}">${o.closed?'Reabrir':'Abrir'}</button><button type="button" class="lnk" data-tpdf="${id}">PDF</button><button type="button" class="lnk" data-tsim="${id}">Resumo</button>${o.closed?'':`<button type="button" class="lnk" data-tclose="${id}">Encerrar</button>`}</div></td></tr>`}).join('')||`<tr><td colspan="${TCOL.length+1}" class="z" style="text-align:center;padding:28px">${allV().length?'Nenhuma visita encontrada com esses filtros.':'Nenhuma visita registrada ainda.'}</td></tr>`;
+ $('tbd').innerHTML=rows.map(r=>{const o=r.o,id=esc(o.id);return `<tr><td class="o"><b>${esc(r.obra)}${o.cur?'<span class="tag">aberta aqui</span>':''}</b><span class="tsit">${o.closed?`<span class="chip" title="Encerrada em ${new Date(o.closed).toLocaleDateString('pt-BR')}">Encerrada ${new Date(o.closed).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</span>`:'<span class="chip on">Em andamento</span>'}${r.n?sbar(o.recs,1):''}</span></td><td>${fmtD(r.data)}${r.upd?`<small class="tup">atualizada ${new Date(r.upd).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small>`:''}</td><td>${esc(r.resp)||'<span class="z">—</span>'}</td><td class="n">${nz(r.n)}</td><td class="n">${nz(r.des)}</td><td class="n">${nz(r.mel)}</td><td class="n">${nz(r.pos)}</td><td class="n">${nz(r.fw)}</td><td><div class="acts"><button type="button" class="lnk" data-tgo="${id}">${o.closed?'Reabrir':'Abrir'}</button><button type="button" class="lnk" data-tpdf="${id}">PDF</button><button type="button" class="lnk" data-tsim="${id}">Resumo</button>${o.closed?'':`<button type="button" class="lnk" data-tclose="${id}">Encerrar</button>`}<button type="button" class="lnk d" data-tdel="${id}" title="Excluir esta monitoria">Excluir</button></div></td></tr>`}).join('')||`<tr><td colspan="${TCOL.length+1}" class="z" style="text-align:center;padding:28px">${allV().length?'Nenhuma visita encontrada com esses filtros.':'Nenhuma visita registrada ainda.'}</td></tr>`;
  const sum=f=>rows.reduce((t,r)=>t+r[f],0);
  $('tft').innerHTML=rows.length>1?`<tr><td colspan="3">Total (${rows.length} visitas)</td><td class="n">${sum('n')}</td><td class="n">${sum('des')}</td><td class="n">${sum('mel')}</td><td class="n">${sum('pos')}</td><td class="n">${sum('fw')}</td><td></td></tr>`:'';
  $('tn').textContent=`${rows.length} de ${allV().length} visita${allV().length!==1?'s':''}`}
@@ -1333,6 +1333,14 @@ function closeVisit(id){const cur=ST.visit.vid===id&&hasCur(),h=cur?null:ST.hist
   if(cur){archive();syncVisit()}else{const t=Date.now();h.closed=t;h.visit.mt=t}
   if(!save())toast('Sem espaço no navegador: exclua visitas antigas.');else toast('Visita encerrada.');
   dash();if(!$('pan').hidden)panel();render();$('cnt').textContent=ST.recs.length||''},null,'Encerrar')}
+/* exclui uma visita (a aberta aqui ou uma guardada), com confirmação; a exclusão é enviada para toda a equipe */
+function delVisit(id){const o=allV().find(x=>x.id===id);if(!o)return;
+ const v=o.visit,n=o.recs.length;
+ ask(`Excluir a monitoria de ${v.obra||'obra não informada'}?`,`${fmtD(v.data)} · ${n} registro${n!==1?'s':''}. Ela será apagada para toda a equipe, com registros e fotos. Esta ação não pode ser desfeita.`,()=>{
+  const vid=v.vid||o.id;if(!SY().gone.includes(vid))SY().gone.push(vid);
+  if(o.cur){ST.visit={obra:'',data:'',resp:'',acomp:''};ST.recs=[];ST.started=false}
+  ST.hist=ST.hist.filter(x=>(x.visit.vid||x.id)!==vid);
+  save();tabV();render();$('cnt').textContent=ST.recs.length||'';$('pacnt').textContent=allPA().filter(x=>x.r.pa.st!=='con').length||'';toast('Monitoria excluída.')},null,'Excluir')}
 function openHist(id){const h0=ST.hist.find(x=>x.id===id);if(!h0)return;
  const go=()=>{const h=ST.hist.find(x=>x.id===id);if(!h)return;ST.hist=ST.hist.filter(x=>x!==h);if(hasCur())archive(true);ST.visit={...h.visit,mt:Date.now()};ST.recs=h.recs;ST.started=true;save();syncVisit();PM='cur';panel();render();scrollTo({top:0});toast(h.closed?'Visita reaberta.':'Visita aberta.')};
  if(hasCur())ask(h0.closed?'Reabrir esta visita?':'Abrir esta visita?','A visita atual continua em andamento e fica no painel inicial.',go);else go()}
@@ -1344,10 +1352,11 @@ $('mseg').addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(
 $('monB').addEventListener('click',()=>{MON=true;MT='dash';screen();scrollTo({top:0});if(Date.now()-syLast>60000)qSync(300)});
 $('visB').addEventListener('click',()=>{MON=false;screen();scrollTo({top:0})});
 $('monBody').addEventListener('input',e=>{if(e.target.id==='tq'||e.target.id==='tst')tabV();if(e.target.id==='paq'||e.target.id==='pas'||e.target.id==='pao')paV()});
-$('monBody').addEventListener('click',e=>{if(e.target.closest('#paX')){paCSV();return}const po=e.target.closest('[data-paoff]');if(po){const [vid,rid]=po.dataset.paoff.split('|');paSet(vid,rid,'on',false);paRefresh();toast('Retirado dos planos de ação.');return}const tb=e.target.closest('[data-tsort],[data-tgo],[data-tpdf],[data-tsim],[data-tcopy],[data-tclose]');
+$('monBody').addEventListener('click',e=>{if(e.target.closest('#paX')){paCSV();return}const po=e.target.closest('[data-paoff]');if(po){const [vid,rid]=po.dataset.paoff.split('|');paSet(vid,rid,'on',false);paRefresh();toast('Retirado dos planos de ação.');return}const tb=e.target.closest('[data-tsort],[data-tgo],[data-tpdf],[data-tsim],[data-tcopy],[data-tclose],[data-tdel]');
  if(tb){const d=tb.dataset;if(d.tsort){TS=TS.k===d.tsort?{k:d.tsort,d:-TS.d}:{k:d.tsort,d:['obra','resp'].includes(d.tsort)?1:-1};tabV();return}
-  const id=d.tgo||d.tpdf||d.tsim||d.tcopy||d.tclose,o=allV().find(x=>x.id===id);if(!o)return;
+  const id=d.tgo||d.tpdf||d.tsim||d.tcopy||d.tclose||d.tdel,o=allV().find(x=>x.id===id);if(!o)return;
   if(d.tclose){closeVisit(id);return}
+  if(d.tdel){delVisit(id);return}
   if(d.tpdf){pdf(o.cur?ST:o);return}
   if(d.tsim){pdfS(o.cur?ST:o);return}
   if(d.tcopy){copyText(report(o.cur?ST:o),'Consolidação copiada.');return}
