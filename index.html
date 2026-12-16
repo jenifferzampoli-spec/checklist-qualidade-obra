@@ -1202,7 +1202,7 @@ const putLogo=(doc,LG,x,y,h)=>{if(!LG)return 0;try{doc.addImage(LG,'PNG',x,y,h*L
 const imgFmt=d=>/^data:image\/png/.test(d)?'PNG':/^data:image\/webp/.test(d)?'WEBP':'JPEG';
 const PC={pos:[47,106,84],mel:[46,91,140],ate:[148,112,31],des:[154,58,47],na:[138,145,156]};
 /* etiqueta de cada registro no relatório (texto branco sobre a cor da classificação) */
-const TAG={pos:'POSITIVO',mel:'MELHORIA',ate:'PONTO DE ATENÇÃO',des:'DESVIO',na:'N.A.'};
+const TAG={pos:'POSITIVO',mel:'OPM',ate:'PONTO DE ATENÇÃO',des:'DESVIO',na:'N.A.'};
 const fix=t=>String(t??'').replace(/↔/g,'<->').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x00-\xFF€‚ƒ„…†‡ˆ‰Š‹ŒŽ•–—˜™š›œžŸ]/g,'');
 /* relatório em formato de documento técnico: cabeçalho com logo, seções numeradas, gráfico de síntese,
    registros por área (positivos → melhorias → desvios) com fotos numeradas e assinaturas.
