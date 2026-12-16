@@ -1261,7 +1261,7 @@ async function rel(o,simple){
  y+=6;
  /* 3. registros */
  sec('3. Registros');
- const FL=36,TX=M+12,VW=CW-12-FL,NP=simple?3:2,PG=4,PW=(CW-12-PG*(NP-1))/NP,PH=simple?44:58,MXP=simple?3:Infinity;let fn=0;
+ const FL=40,TX=M+12,VW=CW-12-FL-3,NP=simple?3:2,PG=4,PW=(CW-12-PG*(NP-1))/NP,PH=simple?44:58,MXP=simple?3:Infinity;let fn=0;
  const phSz=d=>{try{const p=doc.getImageProperties(d);let w=PW,h=w*p.height/p.width;if(h>PH){h=PH;w=h*p.width/p.height}return [d,w,h]}catch(e){return null}};
  byArea(recs).forEach(([,al,ars],ai)=>{let pa=true,pk=null,n=0;if(ai)y+=3;
   KS.forEach(k=>{const rs=ars.filter(r=>r.cls===k);if(!rs.length)return;pk=[k,rs.length];
@@ -1279,13 +1279,13 @@ async function rel(o,simple){
     F('bold',9.5,INK);tl.forEach((l,i)=>doc.text(l,TX+bx,y+3.3+i*4.3));y+=tl.length*4.3;
     if(ref){F('normal',7.5,MUTE);doc.text(fix(ref),TX,y+2.6);y+=4}
     y+=2;
-    fs.forEach(([a,l],fi)=>{need(l.length*4.1+2.6);
-     /* linha cinza fina separando as perguntas do registro */
-     if(fi){y+=0.6;doc.setDrawColor(222,222,222);doc.setLineWidth(0.1);doc.line(TX,y,W-M,y);doc.setLineWidth(0.2);y+=1.2}
-     F('normal',7.5,MUTE);doc.text(fix(a),TX,y+3);F('normal',9,INK);l.forEach((ln,i)=>doc.text(ln,TX+FL,y+3+i*4.1));y+=l.length*4.1+1.4});
+    /* perguntas em quadro: cada linha é uma célula com borda cinza fina e divisória vertical entre pergunta e resposta */
+    fs.forEach(([a,l])=>{const rh=l.length*4.1+2.8;need(rh);
+     doc.setDrawColor(210,210,210);doc.setLineWidth(0.1);doc.rect(TX,y,W-M-TX,rh);doc.line(TX+FL-2.5,y,TX+FL-2.5,y+rh);doc.setLineWidth(0.2);
+     F('normal',7.5,MUTE);doc.text(fix(a),TX+2,y+4.1);F('normal',9,INK);l.forEach((ln,i)=>doc.text(ln,TX+FL,y+4.1+i*4.1));y+=rh});
     prs.forEach(rw=>{const rh=Math.max(...rw.map(x=>x[2]));need(rh+9);y+=1.5;rw.forEach(([d,w,h],i)=>{const x=TX+i*(PW+PG);fn++;try{doc.addImage(d,imgFmt(d),x,y,w,h);doc.setDrawColor(...LINE);doc.rect(x,y,w,h)}catch(e){}F('italic',7,MUTE);doc.text(fix(`Foto ${fn} - registro ${id}`),x,y+h+3.4)});y+=rh+6});
     if(all.length>MXP){F('italic',7.5,MUTE);doc.text(fix(`+ ${all.length-MXP} foto(s) no relatório completo`),TX,y+2);y+=4}
-    y+=2.5;doc.setDrawColor(...LINE);doc.setLineWidth(0.1);doc.line(TX,y,W-M,y);doc.setLineWidth(0.2);y+=4});
+    y+=7});
    y+=2})});
  /* 4. assinaturas */
  if(!simple){need(46);y+=4;sec('4. Assinaturas');y+=14;
