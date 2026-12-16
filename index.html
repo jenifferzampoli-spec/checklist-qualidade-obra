@@ -453,21 +453,15 @@ summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-heigh
 <dialog id="dlg" aria-labelledby="ft">
  <div class="fh"><h3 id="ft">Registrar observação</h3><p id="fp"></p></div>
  <div class="fb">
-  <div id="f-titw" hidden><label class="fl" for="f-tit">Título da informação</label><input type="text" id="f-tit" placeholder="Ex.: Laudo de sondagem, visita de fornecedor"></div>
   <span class="fl">Classificação</span><div class="cls" id="cls"></div>
   <label class="fl" for="f-desc">Situação observada</label><textarea id="f-desc"></textarea>
-  <label class="fl" for="f-cau">Causa provável (opcional)</label><textarea id="f-cau" rows="2" placeholder="Por que aconteceu? Ex.: falta de treinamento, material inadequado"></textarea>
   <label class="fl" for="f-imp">Possíveis impactos (opcional)</label><textarea id="f-imp" rows="2" placeholder="O que pode acontecer se não for tratado? Ex.: quebra, retrabalho, risco"></textarea>
   <label class="fl" for="f-loc">Local</label><input type="text" id="f-loc" list="locs" placeholder="Pavimento, ambiente ou frente">
   <label class="fl" for="f-rec">Orientação técnica (opcional)</label><textarea id="f-rec"></textarea>
-  <label class="fl" for="f-obs">Observações e lembretes (opcional)</label><textarea id="f-obs" rows="2" placeholder="Anotações e o que conferir na próxima visita"></textarea>
-  <label class="ck pa"><input type="checkbox" id="f-pa">Requer plano de ação</label>
   <span class="fl">Fotos (opcional)</span>
   <div class="phr"><label class="btn" for="f-ph" style="display:inline-flex;align-items:center;cursor:pointer"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></svg>Adicionar fotos<input type="file" id="f-ph" accept="image/*" multiple hidden></label><span class="phh" id="f-phw" hidden>Carregando foto…</span><span class="phh dk">ou arraste / cole (Ctrl+V) aqui</span><div class="phs" id="f-phs"></div></div>
-  <details id="f-more"><summary>Mais informações</summary>
-   <label class="fl" for="f-resp">Responsável / equipe</label><input type="text" id="f-resp" list="resps">
-   <label class="ck"><input type="checkbox" id="f-fw">Requer acompanhamento</label>
-  </details>
+  <!-- campos retirados do formulário; mantidos ocultos para preservar os valores de registros antigos ao editar -->
+  <div hidden><div id="f-titw"><input type="text" id="f-tit"></div><textarea id="f-cau"></textarea><textarea id="f-obs"></textarea><input type="checkbox" id="f-pa"><details id="f-more"><input type="text" id="f-resp"><input type="checkbox" id="f-fw"></details></div>
  </div>
  <div class="ff"><button class="lnk d" id="f-del" type="button" hidden>Excluir</button><span class="sp"></span><button class="btn" id="f-can" type="button">Cancelar</button><button class="btn pri" id="f-ok" type="button">Salvar</button></div>
 </dialog>
@@ -1099,7 +1093,7 @@ function form(item,rid){
  const r=rid?ST.recs.find(x=>x.id===rid):null;cur={item:r?r.item:item,id:r?.id||null};cc=r?.cls||null;ph=[...phs(r)];
  $('ft').textContent=r?'Editar registro':'Registrar observação';$('fp').textContent=XA[cur.item]?`${XA[cur.item]} · Informações adicionais (somente neste relatório)`:label(cur.item);
  $('cls').innerHTML=OPT.map(([k,l])=>`<button type="button" class="co" data-cls="${k}" aria-pressed="${cc===k}"><i class="dot c-${k}"></i>${l}</button>`).join('');
- $('f-titw').hidden=!XA[cur.item];$('f-tit').value=r?.tit||'';$('f-desc').value=r?.desc||'';$('f-loc').value=r?.loc||'';$('f-rec').value=r?.rec||'';$('f-cau').value=r?.cau||'';$('f-imp').value=r?.imp||'';$('f-obs').value=r?.obs||'';$('f-resp').value=r?.resp||'';$('f-fw').checked=!!r?.follow;$('f-pa').checked=paOn(r);
+ $('f-tit').value=r?.tit||'';$('f-desc').value=r?.desc||'';$('f-loc').value=r?.loc||'';$('f-rec').value=r?.rec||'';$('f-cau').value=r?.cau||'';$('f-imp').value=r?.imp||'';$('f-obs').value=r?.obs||'';$('f-resp').value=r?.resp||'';$('f-fw').checked=!!r?.follow;$('f-pa').checked=paOn(r);
  $('f-more').open=!!(r?.resp||r?.follow);$('f-del').hidden=!r;showPh();
  $('locs').innerHTML=[...new Set(ST.recs.map(x=>x.loc).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
  $('resps').innerHTML=[...new Set(ST.recs.map(x=>x.resp).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
@@ -1145,7 +1139,7 @@ $('f-phs').addEventListener('click',e=>{const b=e.target.closest('[data-phx]');i
 $('f-can').addEventListener('click',()=>closeD($('dlg')));
 $('f-ok').addEventListener('click',()=>{
  if(phBusy){toast('Aguarde: carregando as fotos…');return}
- const tit=XA[cur.item]?$('f-tit').value.trim():'';if(XA[cur.item]&&!tit){toast('Informe o título da informação.');$('f-tit').focus();return}
+ const tit=XA[cur.item]?$('f-tit').value.trim():'';
  if(!cc){toast('Escolha a classificação.');return}
  const o={item:cur.item,...(tit?{tit}:{}),cls:cc,desc:$('f-desc').value.trim(),loc:$('f-loc').value.trim(),rec:$('f-rec').value.trim(),cau:$('f-cau').value.trim(),imp:$('f-imp').value.trim(),obs:$('f-obs').value.trim(),resp:$('f-resp').value.trim(),follow:$('f-fw').checked,photos:[...ph],photo:ph[0]||null,ts:Date.now()};
  let r=cur.id?ST.recs.find(x=>x.id===cur.id):null;
